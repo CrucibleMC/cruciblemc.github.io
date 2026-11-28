@@ -1,18 +1,17 @@
 import { RiDownloadLine } from "react-icons/ri";
-import { FaGithub } from "react-icons/fa";
 import { DISCORD_URL, RELEASES_URL } from "../releases";
 import CodeBlock from "./CodeBlock";
 
 /** start.bat for the chosen Java; Java 8 can't read @argfiles and doesn't need the flags. */
 export function launchScript(java, jarName) {
     const args = java === "21" ? " @java9args.txt" : "";
-    return `java -Dfile.encoding=UTF-8 -Xms4G -Xmx4G${args} -Dfml.queryResult=confirm -jar ${jarName}\nPAUSE`;
+    return `java -Dfile.encoding=UTF-8 -Xms4G -Xmx4G${args} -jar ${jarName}\nPAUSE`;
 }
 
-export const Btn = ({ href, children, github }) => (
+export const Btn = ({ href, children }) => (
     <a href={href} target="_blank" rel="noreferrer"
        className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-base-gray text-light-green hover:bg-gray hover:text-green font-functional font-bold transition-colors break-all">
-        {github && <FaGithub className="shrink-0"/>}{children}{!github && <RiDownloadLine className="shrink-0"/>}
+        {children}<RiDownloadLine className="shrink-0"/>
     </a>
 );
 
@@ -23,25 +22,39 @@ export const MODS = {
     unimixins: { label: "UniMixins", repo: "LegacyModdingMC/UniMixins", jar: "+unimixins-all-1.7.10-x.x.x.jar" },
     lwjgl3ify: { label: "lwjgl3ify", repo: "GTNewHorizons/lwjgl3ify", jar: "lwjgl3ify-x.x.x.jar" },
 };
-const releasesOf = repo => `https://github.com/${repo}/releases/latest`;
+export const releasesOf = repo => `https://github.com/${repo}/releases`;
+
+/** Saves the script as start.bat with Windows line endings. */
+export const BatButton = ({ script }) => (
+    <a href={`data:application/octet-stream;charset=utf-8,${encodeURIComponent(script.replace(/\n/g, "\r\n"))}`} download="start.bat"
+       className="inline-flex items-center gap-3 mt-3 px-5 py-3 rounded-xl bg-base-gray text-light-green hover:bg-gray hover:text-green font-functional font-bold transition-colors">
+        Download start.bat<RiDownloadLine/>
+    </a>
+);
 
 /**
  * The stages of one Java flavour. Each stage names the source shown on the right and the files
- * it drops into the folder on the left: `from` is the source element a file is dragged out of;
- * files without it are created by the server itself and just appear.
+ * it drops into the folder on the left, in order: `from` is the source element a file is dragged
+ * out of; files without it are created by the server itself and just appear.
  */
 export function buildStages(java, { staging }) {
+    const j21 = java === "21";
     const jarName = staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar";
     const script = launchScript(java, jarName);
-    const crucibleRelease = {
-        repo: "CrucibleMC/Crucible",
-        tag: staging?.version ?? "staging",
-        prerelease: true,
-        assets: [
-            { name: jarName, src: "jar" },
-            { name: "java9args.txt", src: "java9args" },
-            { name: "Source code (zip)" },
-        ],
+    const modStage = (key, extraDrops = []) => {
+        const m = MODS[key];
+        return {
+            id: key,
+            title: `Add ${m.label}`,
+            source: {
+                type: "github", cards: [{
+                    repo: m.repo, tag: "latest", link: releasesOf(m.repo),
+                    assets: [{ name: m.jar, src: key }, { name: m.jar.replace(".jar", "-dev.jar") }],
+                }],
+            },
+            drops: [...extraDrops, { name: m.jar, kind: "mod", parent: "mods", from: key }],
+            body: <p>Required on Java 21. Get the latest <Code>{m.jar}</Code> (not <Code>-dev</Code>) into <Code>mods</Code>.</p>,
+        };
     };
 
     return [
@@ -53,54 +66,42 @@ export function buildStages(java, { staging }) {
             body: <p>An empty folder for your server.</p>,
         },
         {
-            id: "jar",
-            title: "Download Crucible",
-            source: { type: "github", cards: [crucibleRelease] },
-            drops: [{ name: jarName, kind: "jar", from: "jar" }],
-            body: <>
-                <p className="mb-4">Latest staging build, into the folder.</p>
-                <Btn href={staging?.jar ?? RELEASES_URL}>Download jar</Btn>
-            </>,
-        },
-        java === "21" && {
-            id: "args",
-            title: "Download java9args.txt",
-            source: { type: "github", cards: [crucibleRelease] },
-            drops: [{ name: "java9args.txt", kind: "txt", from: "java9args" }],
-            body: <>
-                <p className="mb-4">Same release. Put it next to the jar.</p>
-                <Btn href={staging?.java9args ?? RELEASES_URL}>Download java9args.txt</Btn>
-            </>,
-        },
-        java === "21" && {
-            id: "mods",
-            title: "Add the extra mods",
-            optional: true,
+            id: "download",
+            title: j21 ? "Download Crucible and java9args" : "Download Crucible",
             source: {
-                type: "github", cards: Object.entries(MODS).map(([key, m]) => ({
-                    repo: m.repo, tag: "latest", assets: [{ name: m.jar, src: key }, { name: m.jar.replace(".jar", "-dev.jar") }],
-                })),
+                type: "github", cards: [{
+                    repo: "CrucibleMC/Crucible", tag: staging?.version ?? "staging", prerelease: true, link: staging?.url ?? RELEASES_URL,
+                    assets: [
+                        { name: jarName, src: "jar" },
+                        { name: "java9args.txt", src: j21 ? "java9args" : undefined },
+                        { name: "Source code (zip)" },
+                    ],
+                }],
             },
             drops: [
-                { name: "mods", kind: "folder" },
-                ...Object.entries(MODS).map(([key, m]) => ({ name: m.jar, kind: "mod", parent: "mods", from: key })),
+                { name: jarName, kind: "jar", from: "jar" },
+                ...(j21 ? [{ name: "java9args.txt", kind: "txt", from: "java9args" }] : []),
             ],
             body: <>
-                <p className="mb-4">Latest of each into <Code>mods</Code>. Skip the <Code>-dev</Code> jars.</p>
+                <p className="mb-4">{j21 ? "The latest staging jar and java9args.txt, side by side." : "The latest staging jar, into the folder."}</p>
                 <div className="flex flex-wrap gap-3">
-                    {Object.values(MODS).map(m => <Btn key={m.repo} href={releasesOf(m.repo)} github>{m.label}</Btn>)}
+                    <Btn href={staging?.jar ?? RELEASES_URL}>Crucible jar</Btn>
+                    {j21 && <Btn href={staging?.java9args ?? RELEASES_URL}>java9args.txt</Btn>}
                 </div>
             </>,
         },
+        j21 && modStage("unimixins", [{ name: "mods", kind: "folder" }]),
+        j21 && modStage("lwjgl3ify"),
         {
             id: "bat",
             title: "Create start.bat",
             source: { type: "editor", text: script },
-            lead: 2000,
+            lead: 1600,
             drops: [{ name: "start.bat", kind: "bat", from: "editor" }],
             body: <>
-                <p>Paste this into a new <Code>start.bat</Code>:</p>
+                <p>Download it, or paste this into a new <Code>start.bat</Code>:</p>
                 <CodeBlock code={script}/>
+                <BatButton script={script}/>
             </>,
         },
         {
@@ -113,7 +114,7 @@ export function buildStages(java, { staging }) {
                     { text: "You need to agree to the EULA.", tone: "warn" },
                 ],
             },
-            lead: 1400,
+            lead: 1200,
             drops: [{ name: "libraries", kind: "folder" }, { name: "eula.txt", kind: "txt" }],
             body: <p>Run <Code>start.bat</Code>, then set <Code>eula=true</Code> in <Code>eula.txt</Code>.</p>,
         },
@@ -127,7 +128,7 @@ export function buildStages(java, { staging }) {
                     { text: "Done! For help, type \"help\"", tone: "ok" },
                 ],
             },
-            lead: 1200,
+            lead: 1000,
             drops: [{ name: "world", kind: "folder" }, { name: "plugins", kind: "folder" }, { name: "server.properties", kind: "txt" }],
             body: <p>Run it again and join. Stuck? <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline decoration-green decoration-2 underline-offset-4">Ask on Discord</a>.</p>,
         },

@@ -5,7 +5,7 @@ import Layout from "../Layout";
 import { RELEASES_URL, useDownloads } from "../releases";
 import CodeBlock from "./CodeBlock";
 import Scene from "./Scene";
-import { buildStages, Code, launchScript, MODS } from "./steps";
+import { BatButton, buildStages, Code, launchScript, MODS, releasesOf } from "./steps";
 
 const CHOICES = {
     "8": { title: "Java 8", tagline: "Classic, fewest steps", jdk: "https://adoptium.net/temurin/releases/?version=8" },
@@ -33,26 +33,21 @@ function ChoiceCard({ id, selected, onPick }) {
 
 function QuickGuide({ java, staging }) {
     const j21 = java === "21";
-    const jarName = staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar";
+    const script = launchScript(java, staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar");
+    const ext = (href, label) => <a href={href} target="_blank" rel="noreferrer" className={link}>{label}</a>;
     return (
         <div className="rounded-2xl bg-white border border-bright-gray shadow-sm p-6 md:p-8 font-functional text-gray text-lg">
             <h2 className="font-display text-base-gray text-2xl md:text-3xl tracking-wide mb-4">Quick guide</h2>
             <ol className="list-decimal pl-6 flex flex-col gap-1.5">
-                <li>Download the latest staging jar from <a href={RELEASES_URL} target="_blank" rel="noreferrer" className={link}>GitHub</a>.</li>
-                <li>Put it in an empty folder.</li>
-                {j21 && <li>Put <Code>java9args.txt</Code> (same release) next to it.</li>}
+                <li>Download the latest staging jar{j21 && <> and <Code>java9args.txt</Code></>} from {ext(staging?.url ?? RELEASES_URL, "GitHub")} into an empty folder.</li>
+                {j21 && <li>Required on Java 21: put the latest {ext(releasesOf(MODS.unimixins.repo), "UniMixins")} and {ext(releasesOf(MODS.lwjgl3ify.repo), "lwjgl3ify")} in a <Code>mods</Code> folder.</li>}
                 <li>Create <Code>start.bat</Code>:</li>
             </ol>
-            <CodeBlock code={launchScript(java, jarName)}/>
-            <ol start={j21 ? 5 : 4} className="list-decimal pl-6 mt-3">
+            <CodeBlock code={script}/>
+            <BatButton script={script}/>
+            <ol start={j21 ? 4 : 3} className="list-decimal pl-6 mt-4">
                 <li>Run it, set <Code>eula=true</Code> in <Code>eula.txt</Code>, run again.</li>
             </ol>
-            {j21 &&
-                <p className="mt-4 pt-4 border-t border-bright-gray">
-                    <span className="font-bold text-base-gray">Optional:</span> add{' '}
-                    {Object.values(MODS).map((m, i) => <span key={m.repo}>{i ? ' and ' : ''}<a href={`https://github.com/${m.repo}/releases/latest`} target="_blank" rel="noreferrer" className={link}>{m.label}</a></span>)}
-                    {' '}to <Code>mods</Code>.
-                </p>}
         </div>
     );
 }
@@ -92,7 +87,6 @@ function Stepper({ java }) {
                 <motion.div key={stage.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mb-6 min-h-28">
                     <h3 className="font-display text-base-gray text-2xl md:text-4xl tracking-wide mb-2 flex items-center gap-3 flex-wrap">
                         Stage {index + 1}: {stage.title}
-                        {stage.optional && <span className="font-functional text-sm px-2 py-0.5 rounded-md bg-amber text-base-gray">OPTIONAL</span>}
                     </h3>
                     <div className="font-functional text-gray text-lg">{stage.body}</div>
                 </motion.div>

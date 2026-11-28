@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { FaCoffee, FaFileAlt, FaFolder, FaFolderOpen, FaFolderPlus, FaGithub, FaMousePointer, FaPuzzlePiece, FaTag, FaTerminal } from "react-icons/fa";
+import { FaCoffee, FaExternalLinkAlt, FaFileAlt, FaFolder, FaFolderOpen, FaFolderPlus, FaGithub, FaMousePointer, FaPuzzlePiece, FaTag, FaTerminal } from "react-icons/fa";
 import { SiGnubash } from "react-icons/si";
 
 const ICONS = {
@@ -86,7 +86,12 @@ function GitHubCard({ card, picking }) {
     return (
         <div className="rounded-xl bg-white border border-bright-gray overflow-hidden text-base-gray">
             <div className="flex items-center gap-2 px-3 py-2 bg-base-gray text-white text-xs font-functional">
-                <FaGithub className="text-base"/> {card.repo} <span className="text-light-gray">/ releases</span>
+                <FaGithub className="text-base shrink-0"/> <span className="truncate">{card.repo} <span className="text-light-gray">/ releases</span></span>
+                {card.link &&
+                    <a href={card.link} target="_blank" rel="noreferrer"
+                       className="ml-auto shrink-0 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-green text-base-gray font-bold hover:bg-light-green">
+                        View on GitHub <FaExternalLinkAlt className="text-[10px]"/>
+                    </a>}
             </div>
             <div className="p-3">
                 <p className="flex items-center gap-2 font-functional font-bold text-sm">
@@ -204,22 +209,32 @@ function useStageTimeline(stage, boxRef, replay) {
         setDropped([]); setPicking(null); setFlight(null);
         if (!seen) return;
         (async () => {
-            await wait(stage.lead ?? 500);
+            await wait(stage.lead ?? 400);
             for (const file of stage.drops) {
                 if (cancelled) return;
                 const box = boxRef.current;
-                const src = file.from && box?.querySelector(`[data-src="${file.from}"]`);
-                const dst = box?.querySelector(`[data-drop="${file.parent ?? "root"}"]`);
+                // Both ends may not be rendered yet: the previous source may still be leaving,
+                // and a folder dropped a moment ago (mods) isn't in the DOM until React commits.
+                const find = async sel => {
+                    for (let tries = 0; tries < 30 && !cancelled; tries++) {
+                        const el = box?.querySelector(sel);
+                        if (el) return el;
+                        await wait(50);
+                    }
+                    return null;
+                };
+                const src = file.from && await find(`[data-src="${file.from}"]`);
+                const dst = src && await find(`[data-drop="${file.parent ?? "root"}"]`);
                 if (src && dst && !reduce) {
                     setPicking(file.from);
-                    await wait(650);
+                    await wait(450);
                     if (cancelled) return;
                     setFlight({ file, from: center(src, box), to: center(dst, box) });
-                    await wait(1000);
+                    await wait(800);
                     if (cancelled) return;
                     setFlight(null); setPicking(null);
                 } else {
-                    await wait(450);
+                    await wait(300);
                     if (cancelled) return;
                 }
                 setDropped(d => [...d, file.name]);
@@ -245,7 +260,7 @@ export default function Scene({ stages, index, replay }) {
         <div ref={boxRef} className="relative grid md:grid-cols-2 gap-4 md:gap-8">
             <FolderPane created={created} files={all.filter(f => f.kind !== "root")} fresh={now.map(f => f.name)}/>
             <AnimatePresence mode="wait">
-                <motion.div key={stage.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+                <motion.div key={`${stage.id}-${replay}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
                             transition={{ duration: 0.3 }} className="md:order-last order-first">
                     <Source source={stage.source} picking={picking}/>
                 </motion.div>
@@ -256,7 +271,7 @@ export default function Scene({ stages, index, replay }) {
                     className="absolute left-0 top-0 z-10 pointer-events-none"
                     initial={{ x: flight.from.x, y: flight.from.y, scale: 0.9 }}
                     animate={{ x: [flight.from.x, flight.from.x, flight.to.x], y: [flight.from.y, flight.from.y - 30, flight.to.y], scale: [0.9, 1.1, 0.8] }}
-                    transition={{ duration: 0.95, times: [0, 0.2, 1], ease: "easeInOut" }}
+                    transition={{ duration: 0.75, times: [0, 0.2, 1], ease: "easeInOut" }}
                 >
                     <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-gray ring-2 ring-green shadow-2xl font-mono text-xs text-bright-gray whitespace-nowrap max-w-64">
                         <FileIcon kind={flight.file.kind}/><span className="truncate">{flight.file.name}</span>
