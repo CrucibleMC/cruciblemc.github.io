@@ -86,7 +86,7 @@ export function buildStages(java, { staging }) {
             ],
             body: <>
                 <p className="mb-4">{j21 ? "From the latest staging release: the server jar and java9args.txt." : "From the latest staging release: the server jar."}</p>
-                <GitHubBtn href={staging?.url ?? RELEASES_URL}>Open the release on GitHub</GitHubBtn>
+                <GitHubBtn href={staging?.url ?? RELEASES_URL}>Open the latest staging release on GitHub</GitHubBtn>
             </>,
         },
         j21 && modStage("unimixins", [{ name: "mods", kind: "folder" }]),
