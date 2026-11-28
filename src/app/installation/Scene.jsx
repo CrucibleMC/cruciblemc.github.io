@@ -1,9 +1,10 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
-import { FaCoffee, FaFileAlt, FaFolder, FaFolderOpen, FaPuzzlePiece, FaTerminal } from "react-icons/fa";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { FaCoffee, FaFileAlt, FaFolder, FaFolderOpen, FaFolderPlus, FaGithub, FaMousePointer, FaPuzzlePiece, FaTag, FaTerminal } from "react-icons/fa";
 import { SiGnubash } from "react-icons/si";
 
 const ICONS = {
+    root: [FaFolder, "text-amber"],
     folder: [FaFolder, "text-amber"],
     jar: [FaCoffee, "text-green"],
     mod: [FaPuzzlePiece, "text-bright-green"],
@@ -11,127 +12,257 @@ const ICONS = {
     bat: [SiGnubash, "text-light-green"],
 };
 
-/** A file row; rows named in `fresh` drop in from above, as if thrown into the folder. */
+function FileIcon({ kind }) {
+    const [Icon, color] = ICONS[kind];
+    return <Icon className={`${color} shrink-0`}/>;
+}
+
+/* ---------- left: the server folder ---------- */
+
 function FileRow({ file, fresh, indent }) {
-    const [Icon, color] = ICONS[file.kind];
-    const reduce = useReducedMotion();
     return (
         <motion.li
             layout
-            initial={fresh && !reduce ? { opacity: 0, y: -90, scale: 0.6, rotate: -12 } : false}
-            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, x: 30 }}
-            transition={{ type: "spring", stiffness: 260, damping: 18 }}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-mono text-sm md:text-base ${indent ? 'ml-8' : ''} ${fresh ? 'bg-gray ring-2 ring-green' : ''}`}
+            initial={fresh ? { opacity: 0, scale: 0.6 } : false}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 320, damping: 20 }}
+            data-drop={file.kind === "folder" ? file.name : undefined}
+            className={`flex items-center gap-3 px-3 py-1.5 rounded-lg font-mono text-xs md:text-sm ${indent ? 'ml-7' : ''} ${fresh ? 'bg-gray ring-2 ring-green' : ''}`}
         >
-            <Icon className={`${color} shrink-0 text-lg`}/>
+            <FileIcon kind={file.kind}/>
             <span className="text-bright-gray truncate">{file.name}</span>
-            {fresh && <span className="ml-auto text-xs font-functional font-bold text-green">NEW</span>}
         </motion.li>
     );
 }
 
-/** Types `text` one character at a time, restarting whenever the text changes. */
+function FolderPane({ created, files, fresh }) {
+    if (!created) {
+        return (
+            <div data-drop="root" className="h-full min-h-56 rounded-2xl border-2 border-dashed border-light-gray flex items-center justify-center text-light-gray font-functional italic">
+                your server folder
+            </div>
+        );
+    }
+    const top = files.filter(f => !f.parent);
+    return (
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                    data-drop="root" className="h-full min-h-56 rounded-2xl bg-dark-gray border border-gray overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-2.5 bg-base-gray border-b border-gray text-amber font-mono text-sm">
+                <FaFolderOpen/> crucible-server
+            </div>
+            <ul className="p-2 flex flex-col gap-0.5">
+                <AnimatePresence initial={false}>
+                    {top.flatMap(f => [
+                        <FileRow key={f.name} file={f} fresh={fresh.includes(f.name)}/>,
+                        ...files.filter(c => c.parent === f.name).map(c =>
+                            <FileRow key={`${f.name}/${c.name}`} file={c} indent fresh={fresh.includes(c.name)}/>),
+                    ])}
+                </AnimatePresence>
+            </ul>
+        </motion.div>
+    );
+}
+
+/* ---------- right: where each file comes from ---------- */
+
+const pickRing = on => on ? 'ring-2 ring-green bg-gray' : '';
+
+function NewFolderSource({ picking }) {
+    return (
+        <div className="h-full min-h-56 rounded-2xl bg-light-gray/40 border border-gray p-6 flex items-center justify-center">
+            <div className="rounded-lg bg-white shadow-xl py-1.5 w-52 font-functional text-sm text-base-gray">
+                <p className="px-4 py-1.5 text-light-gray">View</p>
+                <p className="px-4 py-1.5 text-light-gray">Sort by</p>
+                <p className="px-4 py-1.5 border-t border-bright-gray">New ▸</p>
+                <p data-src="new-folder" className={`mx-1 px-3 py-1.5 rounded flex items-center gap-2 ${picking === 'new-folder' ? 'bg-bright-green' : ''}`}>
+                    <FaFolderPlus className="text-amber"/> Folder
+                </p>
+            </div>
+        </div>
+    );
+}
+
+function GitHubCard({ card, picking }) {
+    return (
+        <div className="rounded-xl bg-white border border-bright-gray overflow-hidden text-base-gray">
+            <div className="flex items-center gap-2 px-3 py-2 bg-base-gray text-white text-xs font-functional">
+                <FaGithub className="text-base"/> {card.repo} <span className="text-light-gray">/ releases</span>
+            </div>
+            <div className="p-3">
+                <p className="flex items-center gap-2 font-functional font-bold text-sm">
+                    <FaTag className="text-light-gray"/> {card.tag}
+                    {card.prerelease && <span className="px-1.5 rounded-full border border-amber text-amber text-[10px]">Pre-release</span>}
+                    {card.tag === "latest" && <span className="px-1.5 rounded-full border border-green text-green text-[10px]">Latest</span>}
+                </p>
+                <p className="mt-2 mb-1 text-xs font-functional font-bold text-light-gray">▾ Assets</p>
+                <ul className="flex flex-col gap-0.5">
+                    {card.assets.map(a => (
+                        <li key={a.name} data-src={a.src}
+                            className={`flex items-center gap-2 px-2 py-1 rounded font-mono text-[11px] md:text-xs ${a.src ? 'text-base-gray' : 'text-light-gray'} ${picking && picking === a.src ? 'ring-2 ring-green bg-bright-green' : ''}`}>
+                            <FaFileAlt className="shrink-0 opacity-60"/><span className="truncate">{a.name}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}
+
 function Typewriter({ text }) {
     const reduce = useReducedMotion();
-    const [shown, setShown] = useState(0);
+    const [shown, setShown] = useState(reduce ? text.length : 0);
     useEffect(() => {
-        if (reduce) return setShown(text.length);
-        setShown(0);
+        if (reduce) return;
         const id = setInterval(() => setShown(n => (n >= text.length ? (clearInterval(id), n) : n + 2)), 18);
         return () => clearInterval(id);
     }, [text, reduce]);
     return (
-        <pre className="font-mono text-xs md:text-sm text-bright-green whitespace-pre-wrap break-all">
+        <pre className="font-mono text-xs text-bright-green whitespace-pre-wrap break-all">
             {text.slice(0, shown)}<span className="animate-pulse text-green">▌</span>
         </pre>
     );
 }
 
-/** Lights each command token in turn, so the reader's eye follows the explanation list. */
-function CommandTokens({ tokens }) {
-    const [lit, setLit] = useState(0);
-    useEffect(() => {
-        const id = setInterval(() => setLit(i => (i + 1) % tokens.length), 1400);
-        return () => clearInterval(id);
-    }, [tokens.length]);
+function Window({ title, icon, src, picking, children }) {
     return (
-        <p className="font-mono text-xs md:text-sm leading-7 break-all">
-            {tokens.map((t, i) => (
-                <motion.span key={t} animate={{ opacity: i === lit ? 1 : 0.45 }}
-                             className={`px-1 rounded ${i === lit ? 'bg-green text-base-gray' : 'text-bright-gray'}`}>
-                    {t}
-                </motion.span>
-            ))}
-        </p>
-    );
-}
-
-function Terminal({ lines }) {
-    return (
-        <div className="font-mono text-xs md:text-sm space-y-1">
-            {lines.map((line, i) => (
-                <motion.p key={line.text} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.35 * i }}
-                          className={line.tone === 'ok' ? 'text-green' : line.tone === 'warn' ? 'text-amber' : 'text-bright-gray'}>
-                    {line.text}
-                </motion.p>
-            ))}
+        <div className="rounded-2xl bg-dark-gray border border-gray overflow-hidden">
+            <div data-src={src} className={`flex items-center gap-2 px-4 py-2 bg-base-gray text-bright-gray font-mono text-xs ${pickRing(picking && picking === src)}`}>
+                {icon} {title}
+            </div>
+            <div className="p-4">{children}</div>
         </div>
     );
 }
 
-const PANEL_TITLE = { editor: "start.bat", args: "what each part means", terminal: "server console" };
+function ConsoleSource({ lines, eula }) {
+    return (
+        <div className="flex flex-col gap-3">
+            <Window title="console" icon={<FaTerminal/>}>
+                <div className="font-mono text-xs space-y-1">
+                    {lines.map((line, i) => (
+                        <motion.p key={line.text} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 * i }}
+                                  className={line.tone === 'ok' ? 'text-green' : line.tone === 'warn' ? 'text-amber' : 'text-bright-gray'}>
+                            {line.text}
+                        </motion.p>
+                    ))}
+                </div>
+            </Window>
+            {eula &&
+                <Window title="eula.txt" icon={<FaFileAlt/>}>
+                    <p className="font-mono text-xs text-bright-gray">
+                        eula=<motion.span initial={{ color: "#FFC857" }} animate={{ color: "#76FF03" }} transition={{ delay: 2.6 }}>
+                            <Swap from="false" to="true" delay={2600}/>
+                        </motion.span>
+                    </p>
+                </Window>}
+        </div>
+    );
+}
+
+function Swap({ from, to, delay }) {
+    const [done, setDone] = useState(false);
+    useEffect(() => {
+        const id = setTimeout(() => setDone(true), delay);
+        return () => clearTimeout(id);
+    }, [delay]);
+    return done ? to : from;
+}
+
+function Source({ source, picking }) {
+    switch (source.type) {
+        case "newFolder": return <NewFolderSource picking={picking}/>;
+        case "github": return <div className="flex flex-col gap-3">{source.cards.map(c => <GitHubCard key={c.repo} card={c} picking={picking}/>)}</div>;
+        case "editor": return <Window title="start.bat" icon={<SiGnubash/>} src="editor" picking={picking}><Typewriter text={source.text}/></Window>;
+        case "console": return <ConsoleSource {...source}/>;
+        default: return null;
+    }
+}
+
+/* ---------- the drag between them ---------- */
+
+function center(el, box) {
+    const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 };
+}
 
 /**
- * The server folder as it looks after a step: files already there sit still, the step's new
- * files fly in, and an optional panel (editor, command breakdown, console) shows below it.
+ * Plays one stage: highlights each file at its source, flies a copy into the folder, then
+ * lists it there. Restarts whenever the stage or `replay` changes.
  */
-export default function Scene({ scene }) {
-    const top = scene.files.filter(f => !f.parent);
-    const folderBounce = scene.fresh.length;
-    return (
-        <div className="flex flex-col gap-4 w-full">
-            <div className="rounded-2xl bg-dark-gray shadow-2xl overflow-hidden border border-gray">
-                <div className="flex items-center gap-2 px-4 py-3 bg-base-gray border-b border-gray">
-                    <span className="w-3 h-3 rounded-full bg-light-gray"/>
-                    <span className="w-3 h-3 rounded-full bg-light-gray"/>
-                    <span className="w-3 h-3 rounded-full bg-light-gray"/>
-                    <motion.span key={folderBounce + scene.id} initial={{ scale: 1.4 }} animate={{ scale: 1 }}
-                                 className="ml-3 flex items-center gap-2 text-amber font-mono text-sm">
-                        {scene.files.length ? <FaFolderOpen/> : <FaFolder/>} crucible-server
-                    </motion.span>
-                </div>
-                <ul className="p-3 min-h-40 flex flex-col gap-1">
-                    <AnimatePresence initial={false} mode="popLayout">
-                        {top.flatMap(f => [
-                            <FileRow key={f.name} file={f} fresh={scene.fresh.includes(f.name)}/>,
-                            ...scene.files.filter(c => c.parent === f.name).map(c =>
-                                <FileRow key={`${f.name}/${c.name}`} file={c} indent fresh={scene.fresh.includes(c.name)}/>),
-                        ])}
-                    </AnimatePresence>
-                    {!scene.files.length &&
-                        <motion.li initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="m-auto text-light-gray font-functional italic">
-                            empty folder
-                        </motion.li>}
-                </ul>
-            </div>
+function useStageTimeline(stage, boxRef, replay) {
+    const reduce = useReducedMotion();
+    // don't play the first stage while the visitor is still reading the quick guide above
+    const seen = useInView(boxRef, { once: true, amount: 0.5 });
+    const [dropped, setDropped] = useState([]);
+    const [picking, setPicking] = useState(null);
+    const [flight, setFlight] = useState(null);
 
+    useEffect(() => {
+        let cancelled = false;
+        const timers = [];
+        const wait = ms => new Promise(r => timers.push(setTimeout(r, reduce ? 0 : ms)));
+        setDropped([]); setPicking(null); setFlight(null);
+        if (!seen) return;
+        (async () => {
+            await wait(stage.lead ?? 500);
+            for (const file of stage.drops) {
+                if (cancelled) return;
+                const box = boxRef.current;
+                const src = file.from && box?.querySelector(`[data-src="${file.from}"]`);
+                const dst = box?.querySelector(`[data-drop="${file.parent ?? "root"}"]`);
+                if (src && dst && !reduce) {
+                    setPicking(file.from);
+                    await wait(650);
+                    if (cancelled) return;
+                    setFlight({ file, from: center(src, box), to: center(dst, box) });
+                    await wait(1000);
+                    if (cancelled) return;
+                    setFlight(null); setPicking(null);
+                } else {
+                    await wait(450);
+                    if (cancelled) return;
+                }
+                setDropped(d => [...d, file.name]);
+            }
+        })();
+        return () => { cancelled = true; timers.forEach(clearTimeout); };
+    }, [stage, boxRef, replay, reduce, seen]);
+
+    return { dropped, picking, flight };
+}
+
+export default function Scene({ stages, index, replay }) {
+    const boxRef = useRef(null);
+    const stage = stages[index];
+    const { dropped, picking, flight } = useStageTimeline(stage, boxRef, replay);
+
+    const before = stages.slice(0, index).flatMap(s => s.drops);
+    const now = stage.drops.filter(f => dropped.includes(f.name));
+    const all = [...before, ...now];
+    const created = all.some(f => f.kind === "root");
+
+    return (
+        <div ref={boxRef} className="relative grid md:grid-cols-2 gap-4 md:gap-8">
+            <FolderPane created={created} files={all.filter(f => f.kind !== "root")} fresh={now.map(f => f.name)}/>
             <AnimatePresence mode="wait">
-                {scene.panel &&
-                    <motion.div key={scene.panel.type + scene.id}
-                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                                className="rounded-2xl bg-dark-gray border border-gray overflow-hidden">
-                        <div className="flex items-center gap-2 px-4 py-2 bg-base-gray text-light-gray font-mono text-xs">
-                            <FaTerminal/> {PANEL_TITLE[scene.panel.type]}
-                        </div>
-                        <div className="p-4">
-                            {scene.panel.type === 'editor' && <Typewriter text={scene.panel.text}/>}
-                            {scene.panel.type === 'args' && <CommandTokens tokens={scene.panel.tokens}/>}
-                            {scene.panel.type === 'terminal' && <Terminal lines={scene.panel.lines}/>}
-                        </div>
-                    </motion.div>}
+                <motion.div key={stage.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+                            transition={{ duration: 0.3 }} className="md:order-last order-first">
+                    <Source source={stage.source} picking={picking}/>
+                </motion.div>
             </AnimatePresence>
+
+            {flight &&
+                <motion.div
+                    className="absolute left-0 top-0 z-10 pointer-events-none"
+                    initial={{ x: flight.from.x, y: flight.from.y, scale: 0.9 }}
+                    animate={{ x: [flight.from.x, flight.from.x, flight.to.x], y: [flight.from.y, flight.from.y - 30, flight.to.y], scale: [0.9, 1.1, 0.8] }}
+                    transition={{ duration: 0.95, times: [0, 0.2, 1], ease: "easeInOut" }}
+                >
+                    <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-gray ring-2 ring-green shadow-2xl font-mono text-xs text-bright-gray whitespace-nowrap max-w-64">
+                        <FileIcon kind={flight.file.kind}/><span className="truncate">{flight.file.name}</span>
+                    </div>
+                    <FaMousePointer className="absolute left-2 top-1 text-white text-xl drop-shadow"/>
+                </motion.div>}
         </div>
     );
 }

@@ -52,25 +52,6 @@ function fetchDownloads() {
     return request;
 }
 
-/**
- * Direct link and file name of the newest asset of another repo's latest release matching `test`;
- * falls back to that repo's latest-release page while loading or when the API refuses.
- */
-export function useLatestAsset(repo, test) {
-    const page = `https://github.com/${repo}/releases/latest`;
-    const [found, setFound] = useState({ url: page, name: null });
-    useEffect(() => {
-        fetch(`https://api.github.com/repos/${repo}/releases/latest`)
-            .then(r => r.json())
-            .then(d => {
-                const a = d.assets?.find(x => test(x.name));
-                if (a) setFound({ url: a.browser_download_url, name: a.name });
-            })
-            .catch(console.error);
-    }, [repo]); // `test` is a static predicate, so the repo alone keys the request
-    return found;
-}
-
 /** null while loading, then {staging, release}. */
 export function useDownloads() {
     const [downloads, setDownloads] = useState(null);
