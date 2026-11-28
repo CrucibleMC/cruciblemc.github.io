@@ -1,12 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Titan+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Titan+One&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+    --color-*: initial;
+    --color-base-gray: #263238;
+    --color-dark-gray: #1b2428;
+    --color-gray: #37474F;
+    --color-light-gray: #546E7A;
+    --color-bright-gray: #E6E6E6;
+    --color-green: #76FF03;
+    --color-light-green: #98FB35;
+    --color-bright-green: #CCFF99;
+    --color-amber: #FFC857;
+    --color-white: #FFFFFF;
+    --color-transparent: transparent;
+
+    --font-logo: 'Bebas Neue', cursive;
+    --font-functional: 'Roboto', sans-serif;
+    --font-display: 'Titan One', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --animate-appear: appear 0.7s ease-in;
+
+    @keyframes appear {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+}
 
 @layer base {
     html {
-        @apply scroll-smooth;
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
     }
 }

@@ -30,6 +30,10 @@ class About extends React.Component{
                                <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
                                <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Compatibility patches</p>
                            </li>
+                           <li className='flex flex-row mt-2 items-center'>
+                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
+                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Runs on Java 8 up to Java 21+</p>
+                           </li>
                        </ul>
                    </div>
                </div>

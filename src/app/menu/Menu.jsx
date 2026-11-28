@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { AiOutlineClose, AiOutlineMenu } from "react-icons/ai";
+import { FaDiscord, FaGithub } from "react-icons/fa";
+import { DISCORD_URL, PROJECT_URL } from "../releases";
+
+const PAGES = [
+    { label: "HOME", href: "/#home" },
+    { label: "ABOUT", href: "/#about" },
+    { label: "DOWNLOADS", href: "/#download" },
+    { label: "INSTALLATION", href: "/installation/" },
+];
+
+const EXTERNAL = [
+    { label: "GITHUB", href: PROJECT_URL, Icon: FaGithub },
+    { label: "DISCORD", href: DISCORD_URL, Icon: FaDiscord },
+];
+
+const underline = 'after:content-[""] after:bg-bright-gray after:mt-2 after:block after:h-0.5 after:transition-all after:duration-500 after:w-0 hover:after:w-full';
+
+export default function Menu() {
+    const [menuOpen, setMenuOpen] = useState(false);
+    const MenuIcon = menuOpen ? AiOutlineClose : AiOutlineMenu;
+
+    return (
+        <nav id='menu' className="bg-base-gray z-40 border-b-2 border-b-bright-green flex flex-col">
+            <div className="container w-4/5 md:w-full xl:max-w-[1200px] mx-auto flex flex-row h-16 md:h-20 items-center justify-between">
+                <a href="/" className="font-logo text-green text-4xl">CRUCIBLE</a>
+
+                <button className='md:hidden' aria-label='Toggle menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+                    <MenuIcon className='text-white text-4xl'/>
+                </button>
+
+                <div className="hidden md:flex flex-row text-white font-semibold gap-8 items-center">
+                    {PAGES.map(p => <a key={p.label} className={underline} href={p.href}>{p.label}</a>)}
+                    <span className='h-6 border-l border-light-gray'/>
+                    {EXTERNAL.map(({ label, href, Icon }) => (
+                        <a key={label} href={href} target='_blank' rel='noreferrer' aria-label={label} title={label}
+                           className='text-bright-gray hover:text-green transition-colors'>
+                            <Icon className='text-2xl'/>
+                        </a>
+                    ))}
+                </div>
+            </div>
+
+            <div className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold tracking-wider`}>
+                {[...PAGES, ...EXTERNAL].map(({ label, href, Icon }, i) => (
+                    <a key={label} href={href} onClick={() => setMenuOpen(false)}
+                       {...(Icon && { target: '_blank', rel: 'noreferrer' })}
+                       className={`flex items-center gap-2 w-full justify-end px-4 py-2 ${i ? 'border-t border-light-gray' : ''}`}>
+                        {Icon && <Icon/>}{label}
+                    </a>
+                ))}
+            </div>
+        </nav>
+    );
+}
