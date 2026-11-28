@@ -62,6 +62,7 @@ function Stepper({ java }) {
 
     useEffect(() => {
         const onKey = e => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return; // Alt+← is the browser's Back
             if (e.key === "ArrowRight") setIndex(i => Math.min(stages.length - 1, i + 1));
             if (e.key === "ArrowLeft") setIndex(i => Math.max(0, i - 1));
         };

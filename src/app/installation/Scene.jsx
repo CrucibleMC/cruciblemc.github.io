@@ -208,7 +208,7 @@ function useStageTimeline(stage, boxRef, replay) {
         const wait = ms => new Promise(r => timers.push(setTimeout(r, reduce ? 0 : ms)));
         setDropped([]); setPicking(null); setFlight(null);
         if (!seen) return;
-        (async () => {
+        const play = async () => {
             await wait(stage.lead ?? 400);
             for (const file of stage.drops) {
                 if (cancelled) return;
@@ -239,7 +239,14 @@ function useStageTimeline(stage, boxRef, replay) {
                 }
                 setDropped(d => [...d, file.name]);
             }
-        })();
+        };
+        play().catch(err => {
+            // a broken animation must not hide the files: show the stage's end state instead
+            console.error(err);
+            if (cancelled) return;
+            setFlight(null); setPicking(null);
+            setDropped(stage.drops.map(f => f.name));
+        });
         return () => { cancelled = true; timers.forEach(clearTimeout); };
     }, [stage, boxRef, replay, reduce, seen]);
 

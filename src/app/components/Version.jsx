@@ -1,6 +1,6 @@
-import { RiDownloadLine } from "react-icons/ri";
+import { FaGithub } from "react-icons/fa";
 
-/** One download card; `recommended` highlights it and names the reason. */
+/** One release card linking to its GitHub page; `recommended` highlights it. */
 export default function Version({ version, label, recommended }) {
     return (
         <div className={`flex flex-col ${recommended ? 'bg-gray ring-2 ring-green' : 'bg-base-gray'} w-64 md:w-80 rounded-xl md:rounded-2xl`}>
@@ -11,9 +11,9 @@ export default function Version({ version, label, recommended }) {
                 <h3 className='font-functional text-sm md:text-base tracking-wide text-bright-gray mb-2 break-all'>{version.version}</h3>
                 <h3 className='font-functional text-base md:text-lg font-medium tracking-wide text-bright-gray mb-6'>Released {version.date}</h3>
                 <a className='flex flex-row mx-2 rounded-md bg-base-gray justify-center items-center text-light-green border border-light-green hover:bg-gray hover:text-green px-4 py-2 font-bold font-functional'
-                   href={version.jar ?? version.url} target='_blank' rel='noreferrer'>
-                    DOWNLOAD
-                    <RiDownloadLine className='ml-4'/>
+                   href={version.url} target='_blank' rel='noreferrer'>
+                    <FaGithub className='mr-3'/>
+                    GET IT ON GITHUB
                 </a>
             </div>
         </div>

@@ -6,8 +6,6 @@ export const DISCORD_URL = "https://discord.gg/jWSTJ4d";
 
 const API_URL = "https://api.github.com/repos/CrucibleMC/Crucible/releases?per_page=100";
 
-const asset = (release, test) => release.assets?.find(a => test(a.name))?.browser_download_url;
-
 /** Maps a GitHub release to what the site shows; pre-releases are the automatic "Staging" builds. */
 export function toVersion(release) {
     const published = new Date(release.published_at);
@@ -18,18 +16,20 @@ export function toVersion(release) {
         version: release.tag_name,
         published,
         date: published.toLocaleDateString(),
-        url: release.html_url,
-        jar: asset(release, n => n.endsWith("-server.jar")),
-        jarName: release.assets?.find(a => a.name.endsWith("-server.jar"))?.name,
-        java9args: asset(release, n => n === "java9args.txt"),
+        url: release.html_url ?? RELEASES_URL,
+        jarName: release.assets?.find(a => a.name?.endsWith("-server.jar"))?.name,
     };
 }
 
-/** Newest staging (the recommended build) and newest stable release; either may be undefined. */
+/**
+ * Newest staging (the recommended build) and newest stable release; either may be undefined.
+ * Entries without a tag or a valid publish date are skipped rather than breaking the page.
+ */
 export function pickDownloads(releases) {
     const versions = releases
-        .filter(r => r.target_commitish !== "reflux" && !r.draft)
+        .filter(r => r?.tag_name && r.target_commitish !== "reflux" && !r.draft)
         .map(toVersion)
+        .filter(v => !isNaN(v.published))
         .sort((a, b) => b.published - a.published);
     return {
         staging: versions.find(v => v.type === "Staging"),
@@ -39,11 +39,14 @@ export function pickDownloads(releases) {
 
 let request;
 
-// One request per page load, shared by every component that asks.
+// One request per page load, shared by every component that asks. Any failure (offline,
+// rate limit, malformed answer) resolves to "nothing found" and the UI falls back to links.
 function fetchDownloads() {
     request ??= fetch(API_URL)
-        .then(r => r.json())
-        // A rate-limited API answers with an error object, not a list.
+        .then(r => {
+            if (!r.ok) throw new Error(`GitHub API answered ${r.status}`);
+            return r.json();
+        })
         .then(data => pickDownloads(Array.isArray(data) ? data : []))
         .catch(err => {
             console.error(err);

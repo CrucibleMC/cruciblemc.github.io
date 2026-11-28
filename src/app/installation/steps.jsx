@@ -1,4 +1,5 @@
 import { RiDownloadLine } from "react-icons/ri";
+import { FaGithub } from "react-icons/fa";
 import { DISCORD_URL, RELEASES_URL } from "../releases";
 import CodeBlock from "./CodeBlock";
 
@@ -8,10 +9,11 @@ export function launchScript(java, jarName) {
     return `java -Dfile.encoding=UTF-8 -Xms4G -Xmx4G${args} -jar ${jarName}\nPAUSE`;
 }
 
-export const Btn = ({ href, children }) => (
+/** Sends the reader to GitHub to download there; the site never serves the jars itself. */
+export const GitHubBtn = ({ href, children }) => (
     <a href={href} target="_blank" rel="noreferrer"
-       className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-base-gray text-light-green hover:bg-gray hover:text-green font-functional font-bold transition-colors break-all">
-        {children}<RiDownloadLine className="shrink-0"/>
+       className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-base-gray text-light-green hover:bg-gray hover:text-green font-functional font-bold transition-colors">
+        <FaGithub className="shrink-0"/>{children}
     </a>
 );
 
@@ -83,11 +85,8 @@ export function buildStages(java, { staging }) {
                 ...(j21 ? [{ name: "java9args.txt", kind: "txt", from: "java9args" }] : []),
             ],
             body: <>
-                <p className="mb-4">{j21 ? "The latest staging jar and java9args.txt, side by side." : "The latest staging jar, into the folder."}</p>
-                <div className="flex flex-wrap gap-3">
-                    <Btn href={staging?.jar ?? RELEASES_URL}>Crucible jar</Btn>
-                    {j21 && <Btn href={staging?.java9args ?? RELEASES_URL}>java9args.txt</Btn>}
-                </div>
+                <p className="mb-4">{j21 ? "From the latest staging release: the server jar and java9args.txt." : "From the latest staging release: the server jar."}</p>
+                <GitHubBtn href={staging?.url ?? RELEASES_URL}>Open the release on GitHub</GitHubBtn>
             </>,
         },
         j21 && modStage("unimixins", [{ name: "mods", kind: "folder" }]),
@@ -101,12 +100,13 @@ export function buildStages(java, { staging }) {
             body: <>
                 <p>Download it, or paste this into a new <Code>start.bat</Code>:</p>
                 <CodeBlock code={script}/>
+                <p className="mt-2 text-base text-light-gray">If <Code>java</Code> isn't your Java {j21 ? "21" : "8"}, replace it with the full path to its <Code>java.exe</Code>.</p>
                 <BatButton script={script}/>
             </>,
         },
         {
             id: "eula",
-            title: "Run and accept the EULA",
+            title: "Download libraries, accept the EULA",
             source: {
                 type: "console", eula: true, lines: [
                     { text: "> start.bat" },
@@ -116,7 +116,7 @@ export function buildStages(java, { staging }) {
             },
             lead: 1200,
             drops: [{ name: "libraries", kind: "folder" }, { name: "eula.txt", kind: "txt" }],
-            body: <p>Run <Code>start.bat</Code>, then set <Code>eula=true</Code> in <Code>eula.txt</Code>.</p>,
+            body: <p>Run <Code>start.bat</Code> to download the libraries. Then accept the EULA: set <Code>eula=true</Code> in <Code>eula.txt</Code>.</p>,
         },
         {
             id: "run",
