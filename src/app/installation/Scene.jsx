@@ -116,11 +116,12 @@ function GitHubCard({ card, picking }) {
 function Typewriter({ text }) {
     const reduce = useReducedMotion();
     const [shown, setShown] = useState(reduce ? text.length : 0);
+    useEffect(() => setShown(reduce ? text.length : 0), [text, reduce]);
     useEffect(() => {
-        if (reduce) return;
-        const id = setInterval(() => setShown(n => (n >= text.length ? (clearInterval(id), n) : n + 2)), 18);
-        return () => clearInterval(id);
-    }, [text, reduce]);
+        if (shown >= text.length) return;
+        const id = setTimeout(() => setShown(n => n + 2), 18);
+        return () => clearTimeout(id);
+    }, [shown, text]);
     return (
         <pre className="font-mono text-xs text-bright-green whitespace-pre-wrap break-all">
             {text.slice(0, shown)}<span className="animate-pulse text-green">▌</span>

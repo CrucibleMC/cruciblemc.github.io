@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AiOutlineClose, AiOutlineMenu } from "react-icons/ai";
 import { FaDiscord, FaGithub } from "react-icons/fa";
 import { DISCORD_URL, PROJECT_URL } from "../releases";
@@ -16,20 +16,34 @@ const EXTERNAL = [
     { label: "DISCORD", href: DISCORD_URL, Icon: FaDiscord },
 ];
 
-const underline = 'after:content-[""] after:bg-bright-gray after:mt-2 after:block after:h-0.5 after:transition-all after:duration-500 after:w-0 hover:after:w-full';
+const underline = 'after:content-[""] after:bg-bright-gray after:mt-2 after:block after:h-0.5 after:transition-all after:duration-500 after:w-0 hover:after:w-full focus-visible:after:w-full';
 
 export default function Menu() {
     const [menuOpen, setMenuOpen] = useState(false);
     const MenuIcon = menuOpen ? AiOutlineClose : AiOutlineMenu;
+    const navRef = useRef(null);
+
+    // Esc or a click outside the nav closes the mobile menu
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onKey = e => e.key === "Escape" && setMenuOpen(false);
+        const onClick = e => navRef.current?.contains(e.target) || setMenuOpen(false);
+        document.addEventListener("keydown", onKey);
+        document.addEventListener("click", onClick);
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.removeEventListener("click", onClick);
+        };
+    }, [menuOpen]);
 
     return (
-        <nav id='menu' className="bg-base-gray z-40 border-b-2 border-b-bright-green flex flex-col">
+        <nav id='menu' ref={navRef} className="bg-base-gray z-40 border-b-2 border-b-bright-green flex flex-col">
             <div className="container w-4/5 md:w-full xl:max-w-[1200px] mx-auto flex flex-row h-16 md:h-20 items-center justify-between">
                 <a href="/" className="font-logo text-green text-4xl">CRUCIBLE</a>
 
                 <div className='md:hidden flex items-center gap-4'>
                     <ThemeToggle/>
-                    <button aria-label='Toggle menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+                    <button aria-label='Toggle menu' aria-controls='mobile-menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
                         <MenuIcon className='text-white text-4xl'/>
                     </button>
                 </div>
@@ -47,7 +61,7 @@ export default function Menu() {
                 </div>
             </div>
 
-            <div className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold tracking-wider`}>
+            <div id='mobile-menu' className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold tracking-wider`}>
                 {[...PAGES, ...EXTERNAL].map(({ label, href, Icon }, i) => (
                     <a key={label} href={href} onClick={() => setMenuOpen(false)}
                        {...(Icon && { target: '_blank', rel: 'noreferrer' })}

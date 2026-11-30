@@ -8,11 +8,11 @@ export default function Download() {
     return (
         <section id='download' className='flex flex-col'>
             <div className='container w-4/5 md:w-full xl:max-w-[1200px] mx-auto my-8 md:my-32'>
-                <h1 className='font-display text-ink text-3xl md:text-6xl tracking-wide mb-2 md:mb-4'>Downloads</h1>
-                <h3 className='font-functional text-muted text-xl md:text-2xl mt-2 md:mt-4 font-medium mb-8'>
+                <h2 className='font-display text-ink text-3xl md:text-6xl tracking-wide mb-2 md:mb-4'>Downloads</h2>
+                <p className='font-functional text-muted text-xl md:text-2xl mt-2 md:mt-4 font-medium mb-8'>
                     The latest staging build is the recommended one. Not sure how to set it up? Follow the{' '}
                     <a href='/installation/' className='text-ink underline decoration-green decoration-2 underline-offset-4 hover:text-muted'>installation guide</a>.
-                </h3>
+                </p>
                 <div className='flex flex-col md:flex-row gap-8 md:gap-16 md:pb-8 pb-4 border-b border-line flex-wrap'>
                     {!downloads && <p className='font-functional text-muted'>Loading releases…</p>}
                     {downloads?.staging && <Version version={downloads.staging} label='Latest Staging' recommended/>}
@@ -20,8 +20,8 @@ export default function Download() {
                     {downloads && !downloads.staging && !downloads.release &&
                         <p className='font-functional text-muted'>Couldn't load releases from GitHub. Grab them on the project page below.</p>}
                 </div>
-                <h2 className='font-functional font-bold text-ink text-2xl md:text-3xl mt-8 mb-2'>Are you looking for other versions?</h2>
-                <h3 className='font-functional font-medium text-muted text-xl md:text-2xl mb-4'>You can find all builds on our project page</h3>
+                <h3 className='font-functional font-bold text-ink text-2xl md:text-3xl mt-8 mb-2'>Are you looking for other versions?</h3>
+                <p className='font-functional font-medium text-muted text-xl md:text-2xl mb-4'>You can find all builds on our project page</p>
                 <a href={RELEASES_URL} target='_blank' rel='noreferrer'
                    className='inline-flex flex-row rounded-xl md:rounded-2xl bg-base-gray text-light-green hover:bg-gray hover:text-green ring-1 ring-line px-6 md:px-8 py-3 md:py-4 text-xl md:text-2xl font-bold font-functional items-center'>
                     ALL RELEASES

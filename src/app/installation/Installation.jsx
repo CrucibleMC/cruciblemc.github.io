@@ -20,18 +20,18 @@ function ChoiceCard({ id, selected, onPick }) {
     return (
         <motion.button onClick={() => onPick(id)} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} aria-pressed={selected}
                        className={`text-left flex-1 rounded-3xl p-6 md:p-10 transition-colors cursor-pointer ${selected ? 'bg-base-gray ring-4 ring-green' : 'bg-gray hover:bg-base-gray'}`}>
-            <div className="flex items-center gap-4">
-                <FaJava className="text-5xl md:text-7xl text-green"/>
-                <div>
-                    <h2 className="font-display text-white text-3xl md:text-5xl tracking-wide">{c.title}</h2>
-                    <p className="font-functional text-bright-green text-lg md:text-xl font-bold">{c.tagline}</p>
-                </div>
-            </div>
+            <span className="flex items-center gap-4">
+                <FaJava className="text-5xl md:text-7xl text-green" aria-hidden/>
+                <span className="flex flex-col">
+                    <span className="font-display text-white text-3xl md:text-5xl tracking-wide">{c.title}</span>
+                    <span className="font-functional text-bright-green text-lg md:text-xl font-bold">{c.tagline}</span>
+                </span>
+            </span>
         </motion.button>
     );
 }
 
-function QuickGuide({ java, staging }) {
+function QuickGuide({ java, staging, loaded }) {
     const j21 = java === "21";
     const script = launchScript(java, staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar");
     const ext = (href, label) => <a href={href} target="_blank" rel="noreferrer" className={link}>{label}</a>;
@@ -43,6 +43,10 @@ function QuickGuide({ java, staging }) {
                 {j21 && <li>Required on Java 21: put the latest {ext(releasesOf(MODS.unimixins.repo), "UniMixins")} and {ext(releasesOf(MODS.lwjgl3ify.repo), "lwjgl3ify")} in a <Code>mods</Code> folder.</li>}
                 <li>Create <Code>start.bat</Code>:</li>
             </ol>
+            {loaded && !staging?.jarName &&
+                <p role="note" className="mt-3 rounded-lg border border-warn px-3 py-2 text-base text-warn">
+                    Couldn't read the latest jar name from GitHub. Replace <Code>Crucible-1.7.10-staging-xxxxxxx-server.jar</Code> with the file you downloaded.
+                </p>}
             <CodeBlock code={script}/>
             <BatButton script={script}/>
             <ol start={j21 ? 4 : 3} className="list-decimal pl-6 mt-4">
@@ -60,22 +64,19 @@ function Stepper({ java }) {
     const stage = stages[index];
     const go = i => setIndex(Math.max(0, Math.min(stages.length - 1, i)));
 
-    useEffect(() => {
-        const onKey = e => {
-            if (e.altKey || e.ctrlKey || e.metaKey) return; // Alt+← is the browser's Back
-            if (e.key === "ArrowRight") setIndex(i => Math.min(stages.length - 1, i + 1));
-            if (e.key === "ArrowLeft") setIndex(i => Math.max(0, i - 1));
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [stages.length]);
+    // arrows only while focus is inside the stepper, so they never hijack page scrolling
+    const onKey = e => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return; // Alt+← is the browser's Back
+        if (e.key === "ArrowRight") go(index + 1);
+        if (e.key === "ArrowLeft") go(index - 1);
+    };
 
     return (
-        <div className="rounded-3xl bg-subtle p-4 md:p-8">
+        <div className="rounded-3xl bg-subtle p-4 md:p-8" onKeyDown={onKey}>
             <ol className="flex flex-wrap gap-2 mb-6">
                 {stages.map((s, i) => (
                     <li key={s.id}>
-                        <button onClick={() => go(i)} aria-current={i === index ? "step" : undefined}
+                        <button onClick={() => go(i)} aria-current={i === index ? "step" : undefined} aria-label={`Stage ${i + 1}: ${s.title}`}
                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-functional font-bold text-sm transition-colors ${i === index ? 'bg-green text-base-gray' : i < index ? 'bg-base-gray text-light-green' : 'bg-surface text-muted hover:text-ink'}`}>
                             <span>{i + 1}</span>
                             <span className="hidden md:inline">{s.title}</span>
@@ -117,7 +118,7 @@ function Tutorial({ java }) {
     const c = CHOICES[java];
     return (
         <section id="guide" className="container w-11/12 md:w-full xl:max-w-[1200px] mx-auto pb-24 flex flex-col gap-8">
-            <QuickGuide java={java} staging={downloads?.staging}/>
+            <QuickGuide java={java} staging={downloads?.staging} loaded={downloads !== null}/>
             <p className="font-functional text-body text-lg">
                 <strong className="text-ink">Before you start:</strong> install{' '}
                 <a href={c.jdk} target="_blank" rel="noreferrer" className={link}>{c.title}</a>.
@@ -144,7 +145,7 @@ export default function Installation() {
 
     return (
         <Layout>
-            <section className="animate-appear container w-11/12 md:w-full xl:max-w-[1200px] mx-auto py-12 md:py-20">
+            <section className="motion-safe:animate-appear container w-11/12 md:w-full xl:max-w-[1200px] mx-auto py-12 md:py-20">
                 <h1 className="font-display text-ink text-4xl md:text-7xl tracking-wide">Installation</h1>
                 <p className="font-functional text-muted text-xl md:text-2xl mt-4 mb-10">Which Java will your server run on?</p>
                 <div className="flex flex-col md:flex-row gap-6 md:gap-10">

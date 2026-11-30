@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Titan+One&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -55,14 +54,24 @@
     }
 
     html {
-        scroll-behavior: smooth;
         scroll-padding-top: 5rem;
         accent-color: var(--color-green);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
     }
 
     body {
         background-color: var(--color-page);
         color: var(--color-ink);
+    }
+
+    /* dark inner band + green outer ring: visible on both the white page and the dark surfaces */
+    :focus-visible {
+        outline: 3px solid var(--color-green);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--color-base-gray);
     }
 }
 
