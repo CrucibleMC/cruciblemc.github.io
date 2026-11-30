@@ -17,7 +17,7 @@ export const GitHubBtn = ({ href, children }) => (
     </a>
 );
 
-export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-bright-gray text-base-gray break-all">{children}</code>;
+export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-subtle text-ink break-words">{children}</code>;
 
 // Mods are named with x.x.x: always take their latest release.
 export const MODS = {
@@ -27,10 +27,10 @@ export const MODS = {
 export const releasesOf = repo => `https://github.com/${repo}/releases`;
 
 /** Saves the script as start.bat with Windows line endings. */
-export const BatButton = ({ script }) => (
+export const BatButton = ({ script, label }) => (
     <a href={`data:application/octet-stream;charset=utf-8,${encodeURIComponent(script.replace(/\n/g, "\r\n"))}`} download="start.bat"
        className="inline-flex items-center gap-3 mt-3 px-5 py-3 rounded-xl bg-base-gray text-light-green hover:bg-gray hover:text-green font-functional font-bold transition-colors">
-        Download start.bat<RiDownloadLine/>
+        {label}<RiDownloadLine/>
     </a>
 );
 
@@ -39,7 +39,8 @@ export const BatButton = ({ script }) => (
  * it drops into the folder on the left, in order: `from` is the source element a file is dragged
  * out of; files without it are created by the server itself and just appear.
  */
-export function buildStages(java, { staging }) {
+export function buildStages(java, { staging }, t) {
+    const s = t.stages;
     const j21 = java === "21";
     const jarName = staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar";
     const script = launchScript(java, jarName);
@@ -47,7 +48,7 @@ export function buildStages(java, { staging }) {
         const m = MODS[key];
         return {
             id: key,
-            title: `Add ${m.label}`,
+            title: s.mod.title(m.label),
             source: {
                 type: "github", cards: [{
                     repo: m.repo, tag: "latest", link: releasesOf(m.repo),
@@ -55,21 +56,21 @@ export function buildStages(java, { staging }) {
                 }],
             },
             drops: [...extraDrops, { name: m.jar, kind: "mod", parent: "mods", from: key }],
-            body: <p>Required on Java 21. Get the latest <Code>{m.jar}</Code> (not <Code>-dev</Code>) into <Code>mods</Code>.</p>,
+            body: <p>{s.mod.body(m.jar, Code)}</p>,
         };
     };
 
     return [
         {
             id: "folder",
-            title: "Create a folder",
+            title: s.folder.title,
             source: { type: "newFolder" },
             drops: [{ name: "crucible-server", kind: "root", from: "new-folder" }],
-            body: <p>An empty folder for your server.</p>,
+            body: <p>{s.folder.body}</p>,
         },
         {
             id: "download",
-            title: j21 ? "Download Crucible and java9args" : "Download Crucible",
+            title: s.download.title(j21),
             source: {
                 type: "github", cards: [{
                     repo: "CrucibleMC/Crucible", tag: staging?.version ?? "staging", prerelease: true, link: staging?.url ?? RELEASES_URL,
@@ -85,28 +86,28 @@ export function buildStages(java, { staging }) {
                 ...(j21 ? [{ name: "java9args.txt", kind: "txt", from: "java9args" }] : []),
             ],
             body: <>
-                <p className="mb-4">{j21 ? "From the latest staging release: the server jar and java9args.txt." : "From the latest staging release: the server jar."}</p>
-                <GitHubBtn href={staging?.url ?? RELEASES_URL}>Open the latest staging release on GitHub</GitHubBtn>
+                <p className="mb-4">{s.download.body(j21)}</p>
+                <GitHubBtn href={staging?.url ?? RELEASES_URL}>{s.download.open}</GitHubBtn>
             </>,
         },
         j21 && modStage("unimixins", [{ name: "mods", kind: "folder" }]),
         j21 && modStage("lwjgl3ify"),
         {
             id: "bat",
-            title: "Create start.bat",
+            title: s.bat.title,
             source: { type: "editor", text: script },
             lead: 1600,
             drops: [{ name: "start.bat", kind: "bat", from: "editor" }],
             body: <>
-                <p>Download it, or paste this into a new <Code>start.bat</Code>:</p>
+                <p>{s.bat.intro(Code)}</p>
                 <CodeBlock code={script}/>
-                <p className="mt-2 text-base text-light-gray">If <Code>java</Code> isn't your Java {j21 ? "21" : "8"}, replace it with the full path to its <Code>java.exe</Code>.</p>
-                <BatButton script={script}/>
+                <p className="mt-2 text-base text-muted">{s.bat.path(j21 ? "21" : "8", Code)}</p>
+                <BatButton script={script} label={t.install.batDownload}/>
             </>,
         },
         {
             id: "eula",
-            title: "Download libraries, accept the EULA",
+            title: s.eula.title,
             source: {
                 type: "console", eula: true, lines: [
                     { text: "> start.bat" },
@@ -116,11 +117,11 @@ export function buildStages(java, { staging }) {
             },
             lead: 1200,
             drops: [{ name: "libraries", kind: "folder" }, { name: "eula.txt", kind: "txt" }],
-            body: <p>Run <Code>start.bat</Code> to download the libraries. Then accept the EULA: set <Code>eula=true</Code> in <Code>eula.txt</Code>.</p>,
+            body: <p>{s.eula.body(Code)}</p>,
         },
         {
             id: "run",
-            title: "Play",
+            title: s.run.title,
             source: {
                 type: "console", lines: [
                     { text: "> start.bat" },
@@ -130,7 +131,7 @@ export function buildStages(java, { staging }) {
             },
             lead: 1000,
             drops: [{ name: "world", kind: "folder" }, { name: "plugins", kind: "folder" }, { name: "server.properties", kind: "txt" }],
-            body: <p>Run it again and join. Stuck? <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline decoration-green decoration-2 underline-offset-4">Ask on Discord</a>.</p>,
+            body: <p>{s.run.body(label => <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline decoration-green decoration-2 underline-offset-4">{label}</a>)}</p>,
         },
     ].filter(Boolean);
 }

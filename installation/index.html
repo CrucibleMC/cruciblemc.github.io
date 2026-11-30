@@ -5,9 +5,26 @@
     <link rel="icon" href="/assets/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#263238" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- applies the saved theme before first paint; blocked storage just keeps the system scheme -->
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}</script>
     <meta name="description" content="Step-by-step guide to install a Crucible 1.7.10 server on Java 8 or Java 21+." />
+    <link rel="canonical" href="https://cruciblemc.github.io/installation/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Crucible" />
+    <meta property="og:url" content="https://cruciblemc.github.io/installation/" />
+    <meta property="og:title" content="Installation | Crucible" />
+    <meta property="og:description" content="Step-by-step guide to install a Crucible 1.7.10 server on Java 8 or Java 21+." />
+    <meta property="og:image" content="https://cruciblemc.github.io/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Crucible: Forge &amp; Bukkit server for Minecraft 1.7.10" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Titan+One&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" />
     <title>Installation | Crucible</title>
   </head>
   <body>

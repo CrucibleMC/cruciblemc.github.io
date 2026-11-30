@@ -1,45 +1,42 @@
-import React from "react";
-import { VscSettingsGear } from "react-icons/vsc";
+import { FaJava } from "react-icons/fa";
+import { VscDashboard, VscPlug, VscShield, VscTools } from "react-icons/vsc";
+import { useLang } from "../i18n/i18n";
 
-class About extends React.Component{
-    render(){
-        return (
-            <div id='about' className='bg-base-gray flex flex-col'>
-               <div className='container w-4/5 md:w-full xl:max-w-[1200px] mx-auto my-8 md:my-32'>
-                   <div className=''>
-                       <h1 className='font-display text-white text-3xl md:text-6xl tracking-wide'>About Crucible</h1>
-                       <p className='font-functional text-bright-gray text-xl md:text-2xl mt-4 font-medium'>Crucible is a Thermos fork with several improvements.</p>
-                       <p className='font-functional text-bright-gray text-xl md:text-2xl mt-4 md:w-3/4 font-medium'>We aim to close the gaps left by Thermos and extend the support for those still on 1.7.10 by adding support for long broken mods and plugins and fix serious bugs as they appear. <br/>Developed by server owners for server owners, with experience from our personal servers to deliver a stable software capable of handling populated servers.</p>
-                   </div>
-                   <div>
-                       <h2 className='font-display text-white text-2xl md:text-4xl mt-8 md:mt-16 tracking-wide'>Features</h2>
-                       <ul className='flex flex-col mt-2 md:mt-4'>
-                           <li className='flex flex-row mt-2 items-center'>
-                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
-                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Bug and CVE fixes</p>
-                           </li>
-                           <li className='flex flex-row mt-2 items-center'>
-                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
-                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Updated toolchain</p>
-                           </li>
-                           <li className='flex flex-row mt-2 items-center'>
-                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
-                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Performance improvements</p>
-                           </li>
-                           <li className='flex flex-row mt-2 items-center'>
-                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
-                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Compatibility patches</p>
-                           </li>
-                           <li className='flex flex-row mt-2 items-center'>
-                               <VscSettingsGear className='text-green text-xl md:text-2xl mr-2 md:mr-4'/>
-                               <p className='text-bright-gray font-functional font-medium text-xl md:text-2xl'>Runs on Java 8 up to Java 21+</p>
-                           </li>
-                       </ul>
-                   </div>
-               </div>
+const ICONS = { fixes: VscShield, compat: VscPlug, perf: VscDashboard, java: FaJava, tools: VscTools };
+
+export default function About() {
+    const { t } = useLang();
+    return (
+        <section id='about' className='relative bg-base-gray flex flex-col'>
+            <div aria-hidden className='h-1.5 bg-light-green'/>
+            <div aria-hidden className='h-1.5 bg-green/40'/>
+            <div className='w-full max-w-[1200px] mx-auto px-6 md:px-10 py-14 md:py-24 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16'>
+                <div>
+                    <h2 className='font-display text-white text-3xl md:text-4xl before:block before:w-12 before:h-1 before:rounded-full before:bg-green before:mb-4'>{t.about.title}</h2>
+                    <p className='font-functional text-white text-lg md:text-xl leading-relaxed mt-6 font-medium text-pretty'>{t.about.intro}</p>
+                    <p className='font-functional text-bright-gray/85 text-base md:text-lg leading-relaxed mt-4 text-pretty'>{t.about.aim}</p>
+                    <p className='font-functional text-bright-gray/85 text-base md:text-lg leading-relaxed mt-4 text-pretty'>{t.about.team}</p>
+                </div>
+                <div className='lg:pt-5'>
+                    <h3 className='font-display text-white text-xl md:text-2xl'>{t.about.features}</h3>
+                    <ul className='flex flex-col gap-3 mt-5'>
+                        {t.about.list.map(({ id, title, text }) => {
+                            const Icon = ICONS[id];
+                            return (
+                                <li key={id} className='flex items-start gap-4 rounded-xl bg-dark-gray/60 ring-1 ring-gray p-4 transition-colors hover:ring-green/50'>
+                                    <span className='grid place-items-center size-10 shrink-0 rounded-lg bg-green/10 text-green text-xl' aria-hidden><Icon/></span>
+                                    <span className='font-functional'>
+                                        <span className='block text-white font-bold text-base md:text-lg'>{title}</span>
+                                        <span className='block text-bright-gray/75 text-sm md:text-base leading-relaxed'>{text}</span>
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
             </div>
-        );
-    }
+            <div aria-hidden className='h-1.5 bg-green/40'/>
+            <div aria-hidden className='h-1.5 bg-light-green'/>
+        </section>
+    );
 }
-
-export default About;

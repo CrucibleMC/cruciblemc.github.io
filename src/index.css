@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Titan+One&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
 @import "tailwindcss";
 
 @theme {
     --color-*: initial;
+    /* brand palette: the menu, about, footer and cards stay dark in both schemes */
     --color-base-gray: #263238;
     --color-dark-gray: #1b2428;
     --color-gray: #37474F;
@@ -15,22 +15,131 @@
     --color-white: #FFFFFF;
     --color-transparent: transparent;
 
-    --font-logo: 'Bebas Neue', cursive;
+    /* semantic tokens for the page itself; they follow color-scheme */
+    --color-page: light-dark(#FFFFFF, #151D20);
+    --color-surface: light-dark(#FFFFFF, #1F292E);
+    --color-subtle: light-dark(#EEF1F2, #263238);
+    --color-line: light-dark(#E6E6E6, #37474F);
+    --color-ink: light-dark(#263238, #E6E6E6);
+    --color-body: light-dark(#37474F, #CFD8DC);
+    --color-muted: light-dark(#546E7A, #9FB0B8);
+    /* green and amber are unreadable on white, so light surfaces get darker shades */
+    --color-ok: light-dark(#2E7D00, #76FF03);
+    --color-warn: light-dark(#8A5A00, #FFC857);
+
+    --font-logo: 'Bebas Neue', sans-serif;
     --font-functional: 'Roboto', sans-serif;
     --font-display: 'Titan One', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     --animate-appear: appear 0.7s ease-in;
+    /* linear rise so a bubble never stalls mid-air; sway runs on transform, independent of translate */
+    --animate-rise: rise 10s linear infinite backwards, sway 2.5s ease-in-out infinite alternate;
+    --animate-wave: wave 14s linear infinite, breathe 5s ease-in-out infinite alternate;
+    --animate-wave-slow: wave 22s linear infinite reverse, breathe 7s ease-in-out infinite alternate-reverse;
 
     @keyframes appear {
         0% { opacity: 0; }
         100% { opacity: 1; }
     }
+
+    /* rise from the stripe below the hero and pop before reaching the title */
+    @keyframes rise {
+        0% { translate: 0 0; opacity: 0; scale: 0.4; }
+        10% { opacity: 1; scale: 1; }
+        85% { opacity: 0.8; scale: 1; }
+        100% { translate: 0 calc(-1 * var(--rise, 44svh)); opacity: 0; scale: 1.4; }
+    }
+
+    @keyframes sway {
+        from { transform: translateX(-6px); }
+        to { transform: translateX(6px); }
+    }
+
+    /* slides the wavy mask sideways by one full period, so the loop is seamless */
+    @keyframes wave {
+        to { mask-position: 1200px 0; }
+    }
+
+    @keyframes breathe {
+        from { opacity: 0.4; scale: 1 0.85; }
+        to { opacity: 1; scale: 1 1.1; }
+    }
 }
 
 @layer base {
-    html {
-        scroll-behavior: smooth;
-        scroll-padding-top: 5rem;
+    /* the <meta name="color-scheme"> holds the visitor's override; CSS would win over it otherwise */
+    :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+            color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+            color-scheme: light;
+        }
     }
+
+    html {
+        scroll-padding-top: 5rem;
+        accent-color: var(--color-green);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+    }
+
+    body {
+        background-color: var(--color-page);
+        color: var(--color-ink);
+    }
+
+    /* dark inner band + green outer ring: visible on both the white page and the dark surfaces */
+    :focus-visible {
+        outline: 3px solid var(--color-green);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--color-base-gray);
+    }
+}
+
+/* the theme toggle names the scheme it switches to, so each label shows only in the opposite scheme */
+.when-dark {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        .when-dark { display: revert; }
+        .when-light { display: none; }
+    }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    .when-dark { display: revert; }
+    .when-light { display: none; }
+}
+
+/* Titan One is heavy and tightly set: a little air keeps headings legible */
+@layer components {
+    .font-display {
+        letter-spacing: 0.025em;
+        line-height: 1.15;
+        word-spacing: 0.08em;
+    }
+}
+
+/* a hollow bubble: clear centre, green rim, a specular highlight */
+.bubble {
+    /* a pale rim vanishes on the white page, so light mode gets the darker green */
+    --bubble-rim: light-dark(var(--color-ok), var(--color-bright-green));
+    background:
+        radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85) 0 7%, transparent 20%),
+        radial-gradient(circle, color-mix(in srgb, var(--color-green) 10%, transparent) 40%, color-mix(in srgb, var(--bubble-rim) 45%, transparent) 75%, color-mix(in srgb, var(--bubble-rim) 90%, transparent) 100%);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-green) 40%, transparent);
+}
+
+/* the glow above the stripe gets a wavy top edge, like the surface of the liquid */
+.liquid-glow {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C200,15 400,15 600,50 S1000,85 1200,50 V100 H0 Z'/%3E%3C/svg%3E") 0 0 / 1200px 100% repeat-x;
+    transform-origin: bottom;
 }
