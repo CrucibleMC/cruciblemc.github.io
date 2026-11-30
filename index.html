@@ -5,16 +5,34 @@
     <link rel="icon" href="/assets/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#263238" />
-    <meta name="description" content="Crucible: a Forge & Bukkit hybrid server for Minecraft 1.7.10." />
+    <meta name="color-scheme" content="light dark" />
+    <!-- applies the saved theme before first paint; blocked storage just keeps the system scheme -->
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}</script>
+    <meta name="description" content="Crucible is a Forge &amp; Bukkit hybrid server for Minecraft 1.7.10, based on Thermos, with bug and CVE fixes, performance improvements and Java 8 to 21+ support." />
+    <link rel="canonical" href="https://cruciblemc.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Crucible" />
+    <meta property="og:url" content="https://cruciblemc.github.io/" />
+    <meta property="og:title" content="Crucible | Forge &amp; Bukkit server for Minecraft 1.7.10" />
+    <meta property="og:description" content="Crucible is a Forge &amp; Bukkit hybrid server for Minecraft 1.7.10, based on Thermos, with bug and CVE fixes, performance improvements and Java 8 to 21+ support." />
+    <meta property="og:image" content="https://cruciblemc.github.io/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Crucible: Forge &amp; Bukkit server for Minecraft 1.7.10" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Crucible", "description": "Crucible is a Forge & Bukkit hybrid server for Minecraft 1.7.10, based on Thermos, with bug and CVE fixes, performance improvements and Java 8 to 21+ support.", "url": "https://cruciblemc.github.io/", "image": "https://cruciblemc.github.io/assets/og.png", "applicationCategory": "GameApplication", "operatingSystem": "Windows, macOS, Linux", "downloadUrl": "https://github.com/CrucibleMC/Crucible/releases", "softwareRequirements": "Java 8 or Java 21+", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Crucible</title>
-    <script type="module" crossorigin src="/assets/main-BAtPPKCW.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/Layout-Bd8IFrnT.js">
-    <link rel="stylesheet" crossorigin href="/assets/Layout-DYxcACek.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Titan+One&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+    <title>Crucible | Forge &amp; Bukkit server for Minecraft 1.7.10</title>
+    <script type="module" crossorigin src="/assets/main-CenRTucW.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/Layout-DWXRCEfx.js">
+    <link rel="stylesheet" crossorigin href="/assets/Layout-DPkpGbgK.css">
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>
