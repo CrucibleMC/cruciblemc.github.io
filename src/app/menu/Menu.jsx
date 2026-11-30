@@ -11,6 +11,7 @@ const PAGES = [
     { key: "about", href: "/#about" },
     { key: "downloads", href: "/#download" },
     { key: "installation", href: "/installation/" },
+    { key: "docs", href: "https://cruciblemc.github.io/docs/" },
 ];
 
 const EXTERNAL = [
@@ -42,8 +43,8 @@ export default function Menu() {
 
     return (
         <nav id='menu' ref={navRef} className="bg-base-gray z-40 border-b-2 border-b-bright-green flex flex-col">
-            <div className="container w-4/5 md:w-full xl:max-w-[1200px] mx-auto flex flex-row h-16 md:h-20 items-center justify-between">
-                <a href="/" className="font-logo text-green text-4xl">CRUCIBLE</a>
+            <div className="w-full max-w-[1200px] mx-auto px-6 md:px-10 flex flex-row h-16 md:h-20 items-center justify-between">
+                <a href="/" className="font-logo text-green text-3xl">CRUCIBLE</a>
 
                 <div className='md:hidden flex items-center gap-4'>
                     <LangToggle/>
@@ -67,7 +68,7 @@ export default function Menu() {
                 </div>
             </div>
 
-            <div id='mobile-menu' className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold tracking-wider`}>
+            <div id='mobile-menu' className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold`}>
                 {[...pages, ...EXTERNAL].map(({ label, href, Icon }, i) => (
                     <a key={label} href={href} onClick={() => setMenuOpen(false)}
                        {...(Icon && { target: '_blank', rel: 'noreferrer' })}

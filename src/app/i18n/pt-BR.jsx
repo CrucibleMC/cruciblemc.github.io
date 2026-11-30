@@ -11,7 +11,7 @@ export default {
         },
     },
     skip: "Pular para o conteúdo",
-    menu: { toggle: "Abrir ou fechar o menu", home: "INÍCIO", about: "SOBRE", downloads: "DOWNLOADS", installation: "INSTALAÇÃO" },
+    menu: { toggle: "Abrir ou fechar o menu", home: "INÍCIO", about: "SOBRE", downloads: "DOWNLOADS", installation: "INSTALAÇÃO", docs: "DOCUMENTAÇÃO" },
     theme: { toDark: "Mudar para o tema escuro", toLight: "Mudar para o tema claro" },
     language: { label: "English", switchTo: "Switch to English", code: "EN" },
     home: {
@@ -23,11 +23,17 @@ export default {
     },
     about: {
         title: "Sobre o Crucible",
-        intro: "Crucible é um fork do Thermos com várias melhorias.",
-        aim: "Nosso objetivo é preencher as lacunas deixadas pelo Thermos e estender o suporte a quem ainda usa a 1.7.10, voltando a dar suporte a mods e plugins quebrados há muito tempo e corrigindo bugs graves conforme aparecem.",
-        team: "Feito por donos de servidor para donos de servidor, com a experiência dos nossos próprios servidores, para entregar um software estável, capaz de aguentar servidores cheios.",
+        intro: "Crucible é um servidor híbrido Forge & Bukkit para Minecraft 1.7.10, derivado do Thermos e mantido ativamente.",
+        aim: "O Thermos parou de receber atualizações há anos, mas muitos modpacks e comunidades nunca saíram da 1.7.10. O Crucible continua de onde ele parou: corrigimos bugs e falhas de segurança conforme aparecem, trazemos de volta mods e plugins quebrados há muito tempo e mantemos o servidor rodando em Java moderno.",
+        team: "É feito por donos de servidor para donos de servidor, e cada mudança nasce do que vemos nos nossos próprios servidores cheios.",
         features: "Recursos",
-        list: ["Correções de bugs e CVEs", "Toolchain atualizada", "Melhorias de desempenho", "Patches de compatibilidade", "Roda do Java 8 ao Java 21+"],
+        list: [
+            { id: "fixes", title: "Correções de bugs e CVEs", text: "Crashes e falhas de segurança corrigidos assim que são encontrados." },
+            { id: "compat", title: "Patches de compatibilidade", text: "Mods e plugins que quebraram no Thermos funcionando de novo." },
+            { id: "perf", title: "Melhorias de desempenho", text: "Ajustado para servidores com muitos jogadores online." },
+            { id: "java", title: "Do Java 8 ao Java 21+", text: "Fique no runtime clássico ou migre para uma JVM moderna." },
+            { id: "tools", title: "Toolchain atualizada", text: "Um build moderno, mais fácil de manter e de contribuir." },
+        ],
     },
     download: {
         title: "Downloads",

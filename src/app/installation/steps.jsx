@@ -17,7 +17,7 @@ export const GitHubBtn = ({ href, children }) => (
     </a>
 );
 
-export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-subtle text-ink break-all">{children}</code>;
+export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-subtle text-ink break-words">{children}</code>;
 
 // Mods are named with x.x.x: always take their latest release.
 export const MODS = {

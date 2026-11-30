@@ -33,10 +33,37 @@
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     --animate-appear: appear 0.7s ease-in;
+    /* linear rise so a bubble never stalls mid-air; sway runs on transform, independent of translate */
+    --animate-rise: rise 10s linear infinite backwards, sway 2.5s ease-in-out infinite alternate;
+    --animate-wave: wave 14s linear infinite, breathe 5s ease-in-out infinite alternate;
+    --animate-wave-slow: wave 22s linear infinite reverse, breathe 7s ease-in-out infinite alternate-reverse;
 
     @keyframes appear {
         0% { opacity: 0; }
         100% { opacity: 1; }
+    }
+
+    /* rise from the stripe below the hero and pop before reaching the title */
+    @keyframes rise {
+        0% { translate: 0 0; opacity: 0; scale: 0.4; }
+        10% { opacity: 1; scale: 1; }
+        85% { opacity: 0.8; scale: 1; }
+        100% { translate: 0 calc(-1 * var(--rise, 44svh)); opacity: 0; scale: 1.4; }
+    }
+
+    @keyframes sway {
+        from { transform: translateX(-6px); }
+        to { transform: translateX(6px); }
+    }
+
+    /* slides the wavy mask sideways by one full period, so the loop is seamless */
+    @keyframes wave {
+        to { mask-position: 1200px 0; }
+    }
+
+    @keyframes breathe {
+        from { opacity: 0.4; scale: 1 0.85; }
+        to { opacity: 1; scale: 1 1.1; }
     }
 }
 
@@ -90,4 +117,29 @@
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
     .when-dark { display: revert; }
     .when-light { display: none; }
+}
+
+/* Titan One is heavy and tightly set: a little air keeps headings legible */
+@layer components {
+    .font-display {
+        letter-spacing: 0.025em;
+        line-height: 1.15;
+        word-spacing: 0.08em;
+    }
+}
+
+/* a hollow bubble: clear centre, green rim, a specular highlight */
+.bubble {
+    /* a pale rim vanishes on the white page, so light mode gets the darker green */
+    --bubble-rim: light-dark(var(--color-ok), var(--color-bright-green));
+    background:
+        radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85) 0 7%, transparent 20%),
+        radial-gradient(circle, color-mix(in srgb, var(--color-green) 10%, transparent) 40%, color-mix(in srgb, var(--bubble-rim) 45%, transparent) 75%, color-mix(in srgb, var(--bubble-rim) 90%, transparent) 100%);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-green) 40%, transparent);
+}
+
+/* the glow above the stripe gets a wavy top edge, like the surface of the liquid */
+.liquid-glow {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C200,15 400,15 600,50 S1000,85 1200,50 V100 H0 Z'/%3E%3C/svg%3E") 0 0 / 1200px 100% repeat-x;
+    transform-origin: bottom;
 }

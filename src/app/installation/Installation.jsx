@@ -20,12 +20,12 @@ function ChoiceCard({ id, selected, onPick }) {
     const c = useLang().t.install.choices[id];
     return (
         <motion.button onClick={() => onPick(id)} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} aria-pressed={selected}
-                       className={`text-left flex-1 rounded-3xl p-6 md:p-10 transition-colors cursor-pointer ${selected ? 'bg-base-gray ring-4 ring-green' : 'bg-gray hover:bg-base-gray'}`}>
+                       className={`text-left flex-1 rounded-2xl p-5 md:p-6 transition-colors cursor-pointer ${selected ? 'bg-base-gray ring-4 ring-green' : 'bg-gray hover:bg-base-gray'}`}>
             <span className="flex items-center gap-4">
-                <FaJava className="text-5xl md:text-7xl text-green" aria-hidden/>
+                <FaJava className="text-3xl md:text-4xl text-green" aria-hidden/>
                 <span className="flex flex-col">
-                    <span className="font-display text-white text-3xl md:text-5xl tracking-wide">{c.title}</span>
-                    <span className="font-functional text-bright-green text-lg md:text-xl font-bold">{c.tagline}</span>
+                    <span className="font-display text-white text-xl md:text-2xl">{c.title}</span>
+                    <span className="font-functional text-bright-green text-sm md:text-base font-bold">{c.tagline}</span>
                 </span>
             </span>
         </motion.button>
@@ -38,8 +38,8 @@ function QuickGuide({ java, staging, loaded }) {
     const script = launchScript(java, staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar");
     const ext = href => label => <a href={href} target="_blank" rel="noreferrer" className={link}>{label}</a>;
     return (
-        <div className="rounded-2xl bg-surface border border-line shadow-sm p-6 md:p-8 font-functional text-body text-lg">
-            <h2 className="font-display text-ink text-2xl md:text-3xl tracking-wide mb-4">{t.install.quick}</h2>
+        <div className="rounded-2xl bg-surface border border-line shadow-sm p-6 md:p-8 font-functional text-body text-base md:text-lg leading-relaxed">
+            <h2 className="font-display text-ink text-xl md:text-2xl mb-4">{t.install.quick}</h2>
             <ol className="list-decimal pl-6 flex flex-col gap-1.5">
                 <li>{t.install.q1(j21, ext(staging?.url ?? RELEASES_URL), Code)}</li>
                 {j21 && <li>{t.install.q2(ext(releasesOf(MODS.unimixins.repo))(MODS.unimixins.label), ext(releasesOf(MODS.lwjgl3ify.repo))(MODS.lwjgl3ify.label), Code)}</li>}
@@ -75,7 +75,7 @@ function Stepper({ java }) {
     };
 
     return (
-        <div className="rounded-3xl bg-subtle p-4 md:p-8" onKeyDown={onKey}>
+        <div className="rounded-2xl bg-subtle p-5 md:p-8" onKeyDown={onKey}>
             <ol className="flex flex-wrap gap-2 mb-6">
                 {stages.map((s, i) => (
                     <li key={s.id}>
@@ -90,10 +90,10 @@ function Stepper({ java }) {
 
             <AnimatePresence mode="wait">
                 <motion.div key={stage.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mb-6 min-h-28">
-                    <h3 className="font-display text-ink text-2xl md:text-4xl tracking-wide mb-2 flex items-center gap-3 flex-wrap">
+                    <h3 className="font-display text-ink text-xl md:text-2xl mb-2 flex items-center gap-3 flex-wrap">
                         {t.install.stage(index + 1, stage.title)}
                     </h3>
-                    <div className="font-functional text-body text-lg">{stage.body}</div>
+                    <div className="font-functional text-body text-base md:text-lg leading-relaxed">{stage.body}</div>
                 </motion.div>
             </AnimatePresence>
 
@@ -120,9 +120,9 @@ function Tutorial({ java }) {
     const downloads = useDownloads();
     const { t } = useLang();
     return (
-        <section id="guide" className="container w-11/12 md:w-full xl:max-w-[1200px] mx-auto pb-24 flex flex-col gap-8">
+        <section id="guide" className="w-full max-w-[1200px] mx-auto px-6 md:px-10 pb-24 flex flex-col gap-8">
             <QuickGuide java={java} staging={downloads?.staging} loaded={downloads !== null}/>
-            <p className="font-functional text-body text-lg">
+            <p className="font-functional text-body text-base md:text-lg leading-relaxed">
                 <strong className="text-ink">{t.install.before}</strong>{' '}
                 {t.install.installJava(<a href={CHOICES[java].jdk} target="_blank" rel="noreferrer" className={link}>{t.install.choices[java].title}</a>)}
             </p>
@@ -150,9 +150,9 @@ export default function Installation() {
 
     return (
         <Layout>
-            <section className="motion-safe:animate-appear container w-11/12 md:w-full xl:max-w-[1200px] mx-auto py-12 md:py-20">
-                <h1 className="font-display text-ink text-4xl md:text-7xl tracking-wide">{t.install.title}</h1>
-                <p className="font-functional text-muted text-xl md:text-2xl mt-4 mb-10">{t.install.question}</p>
+            <section className="motion-safe:animate-appear w-full max-w-[1200px] mx-auto px-6 md:px-10 py-12 md:py-20">
+                <h1 className="font-display text-ink text-3xl md:text-4xl before:block before:w-12 before:h-1 before:rounded-full before:bg-green before:mb-4">{t.install.title}</h1>
+                <p className="font-functional text-muted text-base md:text-lg leading-relaxed mt-3 mb-8">{t.install.question}</p>
                 <div className="flex flex-col md:flex-row gap-6 md:gap-10">
                     {Object.keys(CHOICES).map(id => <ChoiceCard key={id} id={id} selected={java === id} onPick={pick}/>)}
                 </div>

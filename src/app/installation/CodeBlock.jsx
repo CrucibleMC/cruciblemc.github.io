@@ -11,9 +11,9 @@ export default function CodeBlock({ code }) {
         .then(() => flash("copied"), () => flash("failed"));
     return (
         <div className="relative mt-3 rounded-xl bg-base-gray">
-            <pre className="p-4 pr-12 font-mono text-xs md:text-sm text-bright-green whitespace-pre-wrap break-all">{code}</pre>
+            <pre className="p-4 mr-12 [scrollbar-width:thin] font-mono text-xs md:text-sm text-bright-green whitespace-pre overflow-x-auto">{code}</pre>
             <button onClick={copy} aria-label={t.install.copy}
-                    className="absolute top-3 right-3 text-bright-gray hover:text-green transition-colors">
+                    className="absolute top-2 right-2 p-2 rounded-lg bg-base-gray text-bright-gray hover:text-green transition-colors">
                 {status === "copied" ? <FaCheck className="text-green"/> : <FaRegCopy/>}
             </button>
             <p role="status" className="px-4 pb-3 -mt-2 font-functional text-xs text-amber empty:hidden">

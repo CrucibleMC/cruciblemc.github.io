@@ -11,7 +11,7 @@ export default {
         },
     },
     skip: "Skip to content",
-    menu: { toggle: "Toggle menu", home: "HOME", about: "ABOUT", downloads: "DOWNLOADS", installation: "INSTALLATION" },
+    menu: { toggle: "Toggle menu", home: "HOME", about: "ABOUT", downloads: "DOWNLOADS", installation: "INSTALLATION", docs: "DOCS" },
     theme: { toDark: "Switch to dark theme", toLight: "Switch to light theme" },
     language: { label: "Português", switchTo: "Mudar para português", code: "PT" },
     home: {
@@ -23,11 +23,17 @@ export default {
     },
     about: {
         title: "About Crucible",
-        intro: "Crucible is a Thermos fork with several improvements.",
-        aim: "We aim to close the gaps left by Thermos and extend the support for those still on 1.7.10 by adding support for long broken mods and plugins and fix serious bugs as they appear.",
-        team: "Developed by server owners for server owners, with experience from our personal servers to deliver a stable software capable of handling populated servers.",
+        intro: "Crucible is a Forge & Bukkit hybrid server for Minecraft 1.7.10, forked from Thermos and still actively maintained.",
+        aim: "Thermos stopped receiving updates years ago, but plenty of modpacks and communities never left 1.7.10. Crucible picks up where it left off: we fix bugs and security issues as they surface, bring long-broken mods and plugins back to life, and keep the server running on modern Java.",
+        team: "It is made by server owners for server owners, and every change is shaped by what we see on our own populated servers.",
         features: "Features",
-        list: ["Bug and CVE fixes", "Updated toolchain", "Performance improvements", "Compatibility patches", "Runs on Java 8 up to Java 21+"],
+        list: [
+            { id: "fixes", title: "Bug and CVE fixes", text: "Crashes and security issues patched as soon as they are found." },
+            { id: "compat", title: "Compatibility patches", text: "Mods and plugins that broke on Thermos working again." },
+            { id: "perf", title: "Performance improvements", text: "Tuned for servers with many players online." },
+            { id: "java", title: "Java 8 up to Java 21+", text: "Stay on the classic runtime or move to a modern JVM." },
+            { id: "tools", title: "Updated toolchain", text: "A modern build that is easier to maintain and contribute to." },
+        ],
     },
     download: {
         title: "Downloads",
