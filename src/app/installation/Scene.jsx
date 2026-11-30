@@ -38,7 +38,7 @@ function FileRow({ file, fresh, indent }) {
 function FolderPane({ created, files, fresh }) {
     if (!created) {
         return (
-            <div data-drop="root" className="h-full min-h-56 rounded-2xl border-2 border-dashed border-light-gray flex items-center justify-center text-light-gray font-functional italic">
+            <div data-drop="root" className="h-full min-h-56 rounded-2xl border-2 border-dashed border-muted flex items-center justify-center text-muted font-functional italic">
                 your server folder
             </div>
         );
@@ -70,11 +70,11 @@ const pickRing = on => on ? 'ring-2 ring-green bg-gray' : '';
 function NewFolderSource({ picking }) {
     return (
         <div className="h-full min-h-56 rounded-2xl bg-light-gray/40 border border-gray p-6 flex items-center justify-center">
-            <div className="rounded-lg bg-white shadow-xl py-1.5 w-52 font-functional text-sm text-base-gray">
-                <p className="px-4 py-1.5 text-light-gray">View</p>
-                <p className="px-4 py-1.5 text-light-gray">Sort by</p>
-                <p className="px-4 py-1.5 border-t border-bright-gray">New ▸</p>
-                <p data-src="new-folder" className={`mx-1 px-3 py-1.5 rounded flex items-center gap-2 ${picking === 'new-folder' ? 'bg-bright-green' : ''}`}>
+            <div className="rounded-lg bg-surface shadow-xl py-1.5 w-52 font-functional text-sm text-ink">
+                <p className="px-4 py-1.5 text-muted">View</p>
+                <p className="px-4 py-1.5 text-muted">Sort by</p>
+                <p className="px-4 py-1.5 border-t border-line">New ▸</p>
+                <p data-src="new-folder" className={`mx-1 px-3 py-1.5 rounded flex items-center gap-2 ${picking === 'new-folder' ? 'bg-bright-green text-base-gray' : ''}`}>
                     <FaFolderPlus className="text-amber"/> Folder
                 </p>
             </div>
@@ -84,9 +84,9 @@ function NewFolderSource({ picking }) {
 
 function GitHubCard({ card, picking }) {
     return (
-        <div className="rounded-xl bg-white border border-bright-gray overflow-hidden text-base-gray">
+        <div className="rounded-xl bg-surface border border-line overflow-hidden text-ink">
             <div className="flex items-center gap-2 px-3 py-2 bg-base-gray text-white text-xs font-functional">
-                <FaGithub className="text-base shrink-0"/> <span className="truncate">{card.repo} <span className="text-light-gray">/ releases</span></span>
+                <FaGithub className="text-base shrink-0"/> <span className="truncate">{card.repo} <span className="text-bright-gray/75">/ releases</span></span>
                 {card.link &&
                     <a href={card.link} target="_blank" rel="noreferrer"
                        className="ml-auto shrink-0 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-green text-base-gray font-bold hover:bg-light-green">
@@ -95,15 +95,15 @@ function GitHubCard({ card, picking }) {
             </div>
             <div className="p-3">
                 <p className="flex items-center gap-2 font-functional font-bold text-sm">
-                    <FaTag className="text-light-gray"/> {card.tag}
-                    {card.prerelease && <span className="px-1.5 rounded-full border border-amber text-amber text-[10px]">Pre-release</span>}
-                    {card.tag === "latest" && <span className="px-1.5 rounded-full border border-green text-green text-[10px]">Latest</span>}
+                    <FaTag className="text-muted"/> {card.tag}
+                    {card.prerelease && <span className="px-1.5 rounded-full border border-warn text-warn text-[10px]">Pre-release</span>}
+                    {card.tag === "latest" && <span className="px-1.5 rounded-full border border-ok text-ok text-[10px]">Latest</span>}
                 </p>
-                <p className="mt-2 mb-1 text-xs font-functional font-bold text-light-gray">▾ Assets</p>
+                <p className="mt-2 mb-1 text-xs font-functional font-bold text-muted">▾ Assets</p>
                 <ul className="flex flex-col gap-0.5">
                     {card.assets.map(a => (
                         <li key={a.name} data-src={a.src}
-                            className={`flex items-center gap-2 px-2 py-1 rounded font-mono text-[11px] md:text-xs ${a.src ? 'text-base-gray' : 'text-light-gray'} ${picking && picking === a.src ? 'ring-2 ring-green bg-bright-green' : ''}`}>
+                            className={`flex items-center gap-2 px-2 py-1 rounded font-mono text-[11px] md:text-xs ${picking && picking === a.src ? 'ring-2 ring-green bg-bright-green text-base-gray' : a.src ? 'text-ink' : 'text-muted'}`}>
                             <FaFileAlt className="shrink-0 opacity-60"/><span className="truncate">{a.name}</span>
                         </li>
                     ))}
@@ -155,9 +155,7 @@ function ConsoleSource({ lines, eula }) {
             {eula &&
                 <Window title="eula.txt" icon={<FaFileAlt/>}>
                     <p className="font-mono text-xs text-bright-gray">
-                        eula=<motion.span initial={{ color: "#FFC857" }} animate={{ color: "#76FF03" }} transition={{ delay: 2.6 }}>
-                            <Swap from="false" to="true" delay={2600}/>
-                        </motion.span>
+                        eula=<Swap from="false" to="true" delay={2600}/>
                     </p>
                 </Window>}
         </div>
@@ -170,7 +168,7 @@ function Swap({ from, to, delay }) {
         const id = setTimeout(() => setDone(true), delay);
         return () => clearTimeout(id);
     }, [delay]);
-    return done ? to : from;
+    return <span className={`transition-colors ${done ? 'text-green' : 'text-amber'}`}>{done ? to : from}</span>;
 }
 
 function Source({ source, picking }) {

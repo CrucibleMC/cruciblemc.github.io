@@ -17,7 +17,7 @@ export const GitHubBtn = ({ href, children }) => (
     </a>
 );
 
-export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-bright-gray text-base-gray break-all">{children}</code>;
+export const Code = ({ children }) => <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-subtle text-ink break-all">{children}</code>;
 
 // Mods are named with x.x.x: always take their latest release.
 export const MODS = {
@@ -100,7 +100,7 @@ export function buildStages(java, { staging }) {
             body: <>
                 <p>Download it, or paste this into a new <Code>start.bat</Code>:</p>
                 <CodeBlock code={script}/>
-                <p className="mt-2 text-base text-light-gray">If <Code>java</Code> isn't your Java {j21 ? "21" : "8"}, replace it with the full path to its <Code>java.exe</Code>.</p>
+                <p className="mt-2 text-base text-muted">If <Code>java</Code> isn't your Java {j21 ? "21" : "8"}, replace it with the full path to its <Code>java.exe</Code>.</p>
                 <BatButton script={script}/>
             </>,
         },

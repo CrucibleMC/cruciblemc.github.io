@@ -36,8 +36,8 @@ function QuickGuide({ java, staging }) {
     const script = launchScript(java, staging?.jarName ?? "Crucible-1.7.10-staging-xxxxxxx-server.jar");
     const ext = (href, label) => <a href={href} target="_blank" rel="noreferrer" className={link}>{label}</a>;
     return (
-        <div className="rounded-2xl bg-white border border-bright-gray shadow-sm p-6 md:p-8 font-functional text-gray text-lg">
-            <h2 className="font-display text-base-gray text-2xl md:text-3xl tracking-wide mb-4">Quick guide</h2>
+        <div className="rounded-2xl bg-surface border border-line shadow-sm p-6 md:p-8 font-functional text-body text-lg">
+            <h2 className="font-display text-ink text-2xl md:text-3xl tracking-wide mb-4">Quick guide</h2>
             <ol className="list-decimal pl-6 flex flex-col gap-1.5">
                 <li>Download the latest staging jar{j21 && <> and <Code>java9args.txt</Code></>} from {ext(staging?.url ?? RELEASES_URL, "GitHub")} into an empty folder.</li>
                 {j21 && <li>Required on Java 21: put the latest {ext(releasesOf(MODS.unimixins.repo), "UniMixins")} and {ext(releasesOf(MODS.lwjgl3ify.repo), "lwjgl3ify")} in a <Code>mods</Code> folder.</li>}
@@ -71,12 +71,12 @@ function Stepper({ java }) {
     }, [stages.length]);
 
     return (
-        <div className="rounded-3xl bg-bright-gray/60 p-4 md:p-8">
+        <div className="rounded-3xl bg-subtle p-4 md:p-8">
             <ol className="flex flex-wrap gap-2 mb-6">
                 {stages.map((s, i) => (
                     <li key={s.id}>
                         <button onClick={() => go(i)} aria-current={i === index ? "step" : undefined}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-functional font-bold text-sm transition-colors ${i === index ? 'bg-green text-base-gray' : i < index ? 'bg-base-gray text-light-green' : 'bg-white text-light-gray hover:text-base-gray'}`}>
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-functional font-bold text-sm transition-colors ${i === index ? 'bg-green text-base-gray' : i < index ? 'bg-base-gray text-light-green' : 'bg-surface text-muted hover:text-ink'}`}>
                             <span>{i + 1}</span>
                             <span className="hidden md:inline">{s.title}</span>
                         </button>
@@ -86,10 +86,10 @@ function Stepper({ java }) {
 
             <AnimatePresence mode="wait">
                 <motion.div key={stage.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mb-6 min-h-28">
-                    <h3 className="font-display text-base-gray text-2xl md:text-4xl tracking-wide mb-2 flex items-center gap-3 flex-wrap">
+                    <h3 className="font-display text-ink text-2xl md:text-4xl tracking-wide mb-2 flex items-center gap-3 flex-wrap">
                         Stage {index + 1}: {stage.title}
                     </h3>
-                    <div className="font-functional text-gray text-lg">{stage.body}</div>
+                    <div className="font-functional text-body text-lg">{stage.body}</div>
                 </motion.div>
             </AnimatePresence>
 
@@ -97,10 +97,10 @@ function Stepper({ java }) {
 
             <div className="flex items-center justify-between mt-6 font-functional font-bold">
                 <button onClick={() => go(index - 1)} disabled={index === 0}
-                        className="flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-base-gray disabled:opacity-30 hover:bg-bright-gray">
+                        className="flex items-center gap-2 px-5 py-3 rounded-xl bg-surface text-ink disabled:opacity-30 hover:bg-page">
                     <FaArrowLeft/> Back
                 </button>
-                <button onClick={() => setReplay(r => r + 1)} className="flex items-center gap-2 text-light-gray hover:text-base-gray" aria-label="Replay animation">
+                <button onClick={() => setReplay(r => r + 1)} className="flex items-center gap-2 text-muted hover:text-ink" aria-label="Replay animation">
                     <FaRedo/> <span className="hidden md:inline">Replay</span>
                 </button>
                 <button onClick={() => go(index + 1)} disabled={index === stages.length - 1}
@@ -118,8 +118,8 @@ function Tutorial({ java }) {
     return (
         <section id="guide" className="container w-11/12 md:w-full xl:max-w-[1200px] mx-auto pb-24 flex flex-col gap-8">
             <QuickGuide java={java} staging={downloads?.staging}/>
-            <p className="font-functional text-gray text-lg">
-                <strong className="text-base-gray">Before you start:</strong> install{' '}
+            <p className="font-functional text-body text-lg">
+                <strong className="text-ink">Before you start:</strong> install{' '}
                 <a href={c.jdk} target="_blank" rel="noreferrer" className={link}>{c.title}</a>.
             </p>
             <Stepper java={java}/>
@@ -145,8 +145,8 @@ export default function Installation() {
     return (
         <Layout>
             <section className="animate-appear container w-11/12 md:w-full xl:max-w-[1200px] mx-auto py-12 md:py-20">
-                <h1 className="font-display text-base-gray text-4xl md:text-7xl tracking-wide">Installation</h1>
-                <p className="font-functional text-light-gray text-xl md:text-2xl mt-4 mb-10">Which Java will your server run on?</p>
+                <h1 className="font-display text-ink text-4xl md:text-7xl tracking-wide">Installation</h1>
+                <p className="font-functional text-muted text-xl md:text-2xl mt-4 mb-10">Which Java will your server run on?</p>
                 <div className="flex flex-col md:flex-row gap-6 md:gap-10">
                     {Object.keys(CHOICES).map(id => <ChoiceCard key={id} id={id} selected={java === id} onPick={pick}/>)}
                 </div>

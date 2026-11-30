@@ -5,6 +5,9 @@
     <link rel="icon" href="/assets/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#263238" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- applies the saved theme before first paint; blocked storage just keeps the system scheme -->
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}</script>
     <meta name="description" content="Step-by-step guide to install a Crucible 1.7.10 server on Java 8 or Java 21+." />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <link rel="manifest" href="/manifest.json" />

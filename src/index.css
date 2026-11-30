@@ -3,6 +3,7 @@
 
 @theme {
     --color-*: initial;
+    /* brand palette: the menu, about, footer and cards stay dark in both schemes */
     --color-base-gray: #263238;
     --color-dark-gray: #1b2428;
     --color-gray: #37474F;
@@ -15,7 +16,19 @@
     --color-white: #FFFFFF;
     --color-transparent: transparent;
 
-    --font-logo: 'Bebas Neue', cursive;
+    /* semantic tokens for the page itself; they follow color-scheme */
+    --color-page: light-dark(#FFFFFF, #151D20);
+    --color-surface: light-dark(#FFFFFF, #1F292E);
+    --color-subtle: light-dark(#EEF1F2, #263238);
+    --color-line: light-dark(#E6E6E6, #37474F);
+    --color-ink: light-dark(#263238, #E6E6E6);
+    --color-body: light-dark(#37474F, #CFD8DC);
+    --color-muted: light-dark(#546E7A, #9FB0B8);
+    /* green and amber are unreadable on white, so light surfaces get darker shades */
+    --color-ok: light-dark(#2E7D00, #76FF03);
+    --color-warn: light-dark(#8A5A00, #FFC857);
+
+    --font-logo: 'Bebas Neue', sans-serif;
     --font-functional: 'Roboto', sans-serif;
     --font-display: 'Titan One', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -29,8 +42,43 @@
 }
 
 @layer base {
+    /* the <meta name="color-scheme"> holds the visitor's override; CSS would win over it otherwise */
+    :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+            color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+            color-scheme: light;
+        }
+    }
+
     html {
         scroll-behavior: smooth;
         scroll-padding-top: 5rem;
+        accent-color: var(--color-green);
     }
+
+    body {
+        background-color: var(--color-page);
+        color: var(--color-ink);
+    }
+}
+
+/* the theme toggle names the scheme it switches to, so each label shows only in the opposite scheme */
+.when-dark {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        .when-dark { display: revert; }
+        .when-light { display: none; }
+    }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    .when-dark { display: revert; }
+    .when-light { display: none; }
 }

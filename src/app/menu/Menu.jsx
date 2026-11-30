@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AiOutlineClose, AiOutlineMenu } from "react-icons/ai";
 import { FaDiscord, FaGithub } from "react-icons/fa";
 import { DISCORD_URL, PROJECT_URL } from "../releases";
+import ThemeToggle from "./ThemeToggle";
 
 const PAGES = [
     { label: "HOME", href: "/#home" },
@@ -26,9 +27,12 @@ export default function Menu() {
             <div className="container w-4/5 md:w-full xl:max-w-[1200px] mx-auto flex flex-row h-16 md:h-20 items-center justify-between">
                 <a href="/" className="font-logo text-green text-4xl">CRUCIBLE</a>
 
-                <button className='md:hidden' aria-label='Toggle menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-                    <MenuIcon className='text-white text-4xl'/>
-                </button>
+                <div className='md:hidden flex items-center gap-4'>
+                    <ThemeToggle/>
+                    <button aria-label='Toggle menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+                        <MenuIcon className='text-white text-4xl'/>
+                    </button>
+                </div>
 
                 <div className="hidden md:flex flex-row text-white font-semibold gap-8 items-center">
                     {PAGES.map(p => <a key={p.label} className={underline} href={p.href}>{p.label}</a>)}
@@ -39,6 +43,7 @@ export default function Menu() {
                             <Icon className='text-2xl'/>
                         </a>
                     ))}
+                    <ThemeToggle/>
                 </div>
             </div>
 
