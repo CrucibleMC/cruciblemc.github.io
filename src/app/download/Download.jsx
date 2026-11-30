@@ -1,30 +1,31 @@
 import Version from "../components/Version";
 import { BsArrowRight } from "react-icons/bs";
 import { RELEASES_URL, useDownloads } from "../releases";
+import { useLang } from "../i18n/i18n";
 
 export default function Download() {
     const downloads = useDownloads();
+    const { t } = useLang();
 
     return (
         <section id='download' className='flex flex-col'>
             <div className='container w-4/5 md:w-full xl:max-w-[1200px] mx-auto my-8 md:my-32'>
-                <h2 className='font-display text-ink text-3xl md:text-6xl tracking-wide mb-2 md:mb-4'>Downloads</h2>
+                <h2 className='font-display text-ink text-3xl md:text-6xl tracking-wide mb-2 md:mb-4'>{t.download.title}</h2>
                 <p className='font-functional text-muted text-xl md:text-2xl mt-2 md:mt-4 font-medium mb-8'>
-                    The latest staging build is the recommended one. Not sure how to set it up? Follow the{' '}
-                    <a href='/installation/' className='text-ink underline decoration-green decoration-2 underline-offset-4 hover:text-muted'>installation guide</a>.
+                    {t.download.intro(label => <a href='/installation/' className='text-ink underline decoration-green decoration-2 underline-offset-4 hover:text-muted'>{label}</a>)}
                 </p>
                 <div className='flex flex-col md:flex-row gap-8 md:gap-16 md:pb-8 pb-4 border-b border-line flex-wrap'>
-                    {!downloads && <p className='font-functional text-muted'>Loading releases…</p>}
-                    {downloads?.staging && <Version version={downloads.staging} label='Latest Staging' recommended/>}
-                    {downloads?.release && <Version version={downloads.release} label='Legacy stable'/>}
+                    {!downloads && <p className='font-functional text-muted'>{t.download.loading}</p>}
+                    {downloads?.staging && <Version version={downloads.staging} label={t.download.staging} recommended/>}
+                    {downloads?.release && <Version version={downloads.release} label={t.download.stable}/>}
                     {downloads && !downloads.staging && !downloads.release &&
-                        <p className='font-functional text-muted'>Couldn't load releases from GitHub. Grab them on the project page below.</p>}
+                        <p className='font-functional text-muted'>{t.download.failed}</p>}
                 </div>
-                <h3 className='font-functional font-bold text-ink text-2xl md:text-3xl mt-8 mb-2'>Are you looking for other versions?</h3>
-                <p className='font-functional font-medium text-muted text-xl md:text-2xl mb-4'>You can find all builds on our project page</p>
+                <h3 className='font-functional font-bold text-ink text-2xl md:text-3xl mt-8 mb-2'>{t.download.otherTitle}</h3>
+                <p className='font-functional font-medium text-muted text-xl md:text-2xl mb-4'>{t.download.otherText}</p>
                 <a href={RELEASES_URL} target='_blank' rel='noreferrer'
                    className='inline-flex flex-row rounded-xl md:rounded-2xl bg-base-gray text-light-green hover:bg-gray hover:text-green ring-1 ring-line px-6 md:px-8 py-3 md:py-4 text-xl md:text-2xl font-bold font-functional items-center'>
-                    ALL RELEASES
+                    {t.download.all}
                     <BsArrowRight className='ml-4'/>
                 </a>
             </div>

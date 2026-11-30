@@ -15,7 +15,6 @@ export function toVersion(release) {
         type: release.prerelease ? "Staging" : "Release",
         version: release.tag_name,
         published,
-        date: published.toLocaleDateString(),
         url: release.html_url ?? RELEASES_URL,
         jarName: release.assets?.find(a => a.name?.endsWith("-server.jar"))?.name,
     };

@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { useEffect, useRef, useState } from "react";
 import { FaCoffee, FaExternalLinkAlt, FaFileAlt, FaFolder, FaFolderOpen, FaFolderPlus, FaGithub, FaMousePointer, FaPuzzlePiece, FaTag, FaTerminal } from "react-icons/fa";
 import { SiGnubash } from "react-icons/si";
+import { useLang } from "../i18n/i18n";
 
 const ICONS = {
     root: [FaFolder, "text-amber"],
@@ -36,10 +37,11 @@ function FileRow({ file, fresh, indent }) {
 }
 
 function FolderPane({ created, files, fresh }) {
+    const { t } = useLang();
     if (!created) {
         return (
             <div data-drop="root" className="h-full min-h-56 rounded-2xl border-2 border-dashed border-muted flex items-center justify-center text-muted font-functional italic">
-                your server folder
+                {t.scene.empty}
             </div>
         );
     }
@@ -68,14 +70,15 @@ function FolderPane({ created, files, fresh }) {
 const pickRing = on => on ? 'ring-2 ring-green bg-gray' : '';
 
 function NewFolderSource({ picking }) {
+    const { t } = useLang();
     return (
         <div className="h-full min-h-56 rounded-2xl bg-light-gray/40 border border-gray p-6 flex items-center justify-center">
             <div className="rounded-lg bg-surface shadow-xl py-1.5 w-52 font-functional text-sm text-ink">
-                <p className="px-4 py-1.5 text-muted">View</p>
-                <p className="px-4 py-1.5 text-muted">Sort by</p>
-                <p className="px-4 py-1.5 border-t border-line">New ▸</p>
+                <p className="px-4 py-1.5 text-muted">{t.scene.view}</p>
+                <p className="px-4 py-1.5 text-muted">{t.scene.sortBy}</p>
+                <p className="px-4 py-1.5 border-t border-line">{t.scene.newItem}</p>
                 <p data-src="new-folder" className={`mx-1 px-3 py-1.5 rounded flex items-center gap-2 ${picking === 'new-folder' ? 'bg-bright-green text-base-gray' : ''}`}>
-                    <FaFolderPlus className="text-amber"/> Folder
+                    <FaFolderPlus className="text-amber"/> {t.scene.folder}
                 </p>
             </div>
         </div>
@@ -83,23 +86,24 @@ function NewFolderSource({ picking }) {
 }
 
 function GitHubCard({ card, picking }) {
+    const { t } = useLang();
     return (
         <div className="rounded-xl bg-surface border border-line overflow-hidden text-ink">
             <div className="flex items-center gap-2 px-3 py-2 bg-base-gray text-white text-xs font-functional">
-                <FaGithub className="text-base shrink-0"/> <span className="truncate">{card.repo} <span className="text-bright-gray/75">/ releases</span></span>
+                <FaGithub className="text-base shrink-0"/> <span className="truncate">{card.repo} <span className="text-bright-gray/75">{t.scene.releases}</span></span>
                 {card.link &&
                     <a href={card.link} target="_blank" rel="noreferrer"
                        className="ml-auto shrink-0 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-green text-base-gray font-bold hover:bg-light-green">
-                        View on GitHub <FaExternalLinkAlt className="text-[10px]"/>
+                        {t.scene.viewOnGitHub} <FaExternalLinkAlt className="text-[10px]"/>
                     </a>}
             </div>
             <div className="p-3">
                 <p className="flex items-center gap-2 font-functional font-bold text-sm">
                     <FaTag className="text-muted"/> {card.tag}
-                    {card.prerelease && <span className="px-1.5 rounded-full border border-warn text-warn text-[10px]">Pre-release</span>}
-                    {card.tag === "latest" && <span className="px-1.5 rounded-full border border-ok text-ok text-[10px]">Latest</span>}
+                    {card.prerelease && <span className="px-1.5 rounded-full border border-warn text-warn text-[10px]">{t.scene.prerelease}</span>}
+                    {card.tag === "latest" && <span className="px-1.5 rounded-full border border-ok text-ok text-[10px]">{t.scene.latest}</span>}
                 </p>
-                <p className="mt-2 mb-1 text-xs font-functional font-bold text-muted">▾ Assets</p>
+                <p className="mt-2 mb-1 text-xs font-functional font-bold text-muted">{t.scene.assets}</p>
                 <ul className="flex flex-col gap-0.5">
                     {card.assets.map(a => (
                         <li key={a.name} data-src={a.src}

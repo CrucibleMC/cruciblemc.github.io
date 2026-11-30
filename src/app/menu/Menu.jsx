@@ -3,12 +3,14 @@ import { AiOutlineClose, AiOutlineMenu } from "react-icons/ai";
 import { FaDiscord, FaGithub } from "react-icons/fa";
 import { DISCORD_URL, PROJECT_URL } from "../releases";
 import ThemeToggle from "./ThemeToggle";
+import LangToggle from "./LangToggle";
+import { useLang } from "../i18n/i18n";
 
 const PAGES = [
-    { label: "HOME", href: "/#home" },
-    { label: "ABOUT", href: "/#about" },
-    { label: "DOWNLOADS", href: "/#download" },
-    { label: "INSTALLATION", href: "/installation/" },
+    { key: "home", href: "/#home" },
+    { key: "about", href: "/#about" },
+    { key: "downloads", href: "/#download" },
+    { key: "installation", href: "/installation/" },
 ];
 
 const EXTERNAL = [
@@ -19,6 +21,8 @@ const EXTERNAL = [
 const underline = 'after:content-[""] after:bg-bright-gray after:mt-2 after:block after:h-0.5 after:transition-all after:duration-500 after:w-0 hover:after:w-full focus-visible:after:w-full';
 
 export default function Menu() {
+    const { t } = useLang();
+    const pages = PAGES.map(p => ({ ...p, label: t.menu[p.key] }));
     const [menuOpen, setMenuOpen] = useState(false);
     const MenuIcon = menuOpen ? AiOutlineClose : AiOutlineMenu;
     const navRef = useRef(null);
@@ -42,14 +46,15 @@ export default function Menu() {
                 <a href="/" className="font-logo text-green text-4xl">CRUCIBLE</a>
 
                 <div className='md:hidden flex items-center gap-4'>
+                    <LangToggle/>
                     <ThemeToggle/>
-                    <button aria-label='Toggle menu' aria-controls='mobile-menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+                    <button aria-label={t.menu.toggle} aria-controls='mobile-menu' aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
                         <MenuIcon className='text-white text-4xl'/>
                     </button>
                 </div>
 
                 <div className="hidden md:flex flex-row text-white font-semibold gap-8 items-center">
-                    {PAGES.map(p => <a key={p.label} className={underline} href={p.href}>{p.label}</a>)}
+                    {pages.map(p => <a key={p.key} className={underline} href={p.href}>{p.label}</a>)}
                     <span className='h-6 border-l border-light-gray'/>
                     {EXTERNAL.map(({ label, href, Icon }) => (
                         <a key={label} href={href} target='_blank' rel='noreferrer' aria-label={label} title={label}
@@ -57,12 +62,13 @@ export default function Menu() {
                             <Icon className='text-2xl'/>
                         </a>
                     ))}
+                    <LangToggle/>
                     <ThemeToggle/>
                 </div>
             </div>
 
             <div id='mobile-menu' className={`md:hidden ${menuOpen ? 'flex' : 'hidden'} flex-col bg-gray absolute top-16 right-10 my-4 py-4 min-w-[200px] text-lg rounded-2xl items-end text-white font-functional font-bold tracking-wider`}>
-                {[...PAGES, ...EXTERNAL].map(({ label, href, Icon }, i) => (
+                {[...pages, ...EXTERNAL].map(({ label, href, Icon }, i) => (
                     <a key={label} href={href} onClick={() => setMenuOpen(false)}
                        {...(Icon && { target: '_blank', rel: 'noreferrer' })}
                        className={`flex items-center gap-2 w-full justify-end px-4 py-2 ${i ? 'border-t border-light-gray' : ''}`}>
